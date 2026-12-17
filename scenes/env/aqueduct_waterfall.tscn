@@ -1,0 +1,50 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/water_flow.gdshader" id="1_water"]
+
+[sub_resource type="ShaderMaterial" id="Mat_wf"]
+shader = ExtResource("1_water")
+shader_parameter/deep_color = Color(0.11, 0.39, 0.49, 0.78)
+shader_parameter/stream_color = Color(0.33, 0.76, 0.84, 0.88)
+shader_parameter/foam_color = Color(0.86, 0.97, 0.99, 0.94)
+shader_parameter/flow_speed = 1.9
+shader_parameter/vertical_flow = 1.0
+
+[node name="AqueductWaterfall" type="Node2D"]
+z_index = -6
+
+[node name="SpoutFrame" type="Polygon2D" parent="."]
+color = Color(0.3, 0.36, 0.39, 1)
+polygon = PackedVector2Array(-24, -18, 24, -18, 22, 6, 14, 10, -14, 10, -22, 6)
+
+[node name="SpoutMoss" type="Polygon2D" parent="."]
+color = Color(0.31, 0.6, 0.35, 1)
+polygon = PackedVector2Array(-22, -18, 22, -18, 18, -11, 4, -14, -12, -10)
+
+[node name="StreamRect" type="ColorRect" parent="."]
+offset_left = -16.0
+offset_top = 2.0
+offset_right = 16.0
+offset_bottom = 248.0
+material = SubResource("Mat_wf")
+
+[node name="SplashPool" type="Polygon2D" parent="."]
+position = Vector2(0, 232)
+color = Color(0.55, 0.89, 0.93, 0.65)
+polygon = PackedVector2Array(-28, 0, -14, -8, 14, -8, 28, 0, 22, 6, -22, 6)
+
+[node name="MistParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, 218)
+amount = 14
+lifetime = 1.15
+randomness = 0.45
+emission_shape = 3
+emission_rect_extents = Vector2(18, 8)
+direction = Vector2(0, -1)
+spread = 65.0
+gravity = Vector2(0, 28)
+initial_velocity_min = 18.0
+initial_velocity_max = 40.0
+scale_amount_min = 3.0
+scale_amount_max = 6.5
+color = Color(0.76, 0.95, 0.97, 0.48)

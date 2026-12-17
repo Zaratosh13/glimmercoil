@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/foliage_sway.gdshader" id="1_sway"]
+
+[sub_resource type="ShaderMaterial" id="Mat_hang"]
+shader = ExtResource("1_sway")
+shader_parameter/sway_strength = 3.2
+shader_parameter/sway_speed = 1.45
+shader_parameter/phase_offset = 0.7
+shader_parameter/anchor_y = 0.0
+shader_parameter/height_span = 54.0
+shader_parameter/invert_anchor = true
+
+[node name="HangingRoot" type="Node2D"]
+z_index = -3
+
+[node name="RootStrand" type="Polygon2D" parent="."]
+material = SubResource("Mat_hang")
+color = Color(0.24, 0.45, 0.28, 0.94)
+polygon = PackedVector2Array(-14, 0, -10, 26, -5, 14, 0, 52, 6, 18, 12, 34, 16, 0)
+
+[node name="MossTip" type="Polygon2D" parent="."]
+material = SubResource("Mat_hang")
+color = Color(0.38, 0.68, 0.36, 0.9)
+polygon = PackedVector2Array(-8, 0, -4, 18, 2, 36, 8, 14, 11, 0)

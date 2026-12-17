@@ -1,70 +1,108 @@
 # Glimmercoil — Technical Architecture
 
-**Updated:** 2026-12-17 · [GDD](GDD.md)
+**Updated:** 2026-12-17 · [README](../README.md) · [GDD](GDD.md)
 
-## 1. Engine, Target Platform & Project Settings
-- **Engine:** Godot 4.x Standard (GDScript 2.0, static typing enforced across project scripts).
-- **Primary Dev Hardware:** MacBook Air M4 (`arm64`, Apple Silicon), macOS.
+## 1. Engine, Target Platform & Rendering Configuration
+- **Engine:** Godot Engine `4.8` Standard (`GDScript 2.0`, static typing across gameplay and UI scripts).
+- **Primary Dev Hardware:** MacBook Air M4 (`arm64`, Apple Silicon, Metal `Forward+`).
 - **Desktop Targets:** macOS (`arm64` / Universal), Windows (`x86_64`), Linux (`x86_64`).
-- **Display & Scaling:** `1280×720` base viewport, `stretch/mode = "canvas_items"`, `stretch/aspect = "expand"`, `display/window/dpi/allow_hidpi = true`, VSync enabled by default (`60+ fps` target).
-- **Physics:** Fixed `60 Hz` tick (`physics/common/physics_ticks_per_second = 60`), `2D` physics engine, half-step jump integration in player controller so simulated jump apex matches `jump_tuner.py` (`0%` discretization drift).
+- **Display & Scaling (`project.godot`):**
+  - Base viewport: `1280×720`
+  - Stretch mode: `canvas_items`, aspect: `expand`, `window/dpi/allow_hidpi = true`
+  - Rendering: Lightweight `CanvasModulate` + minimal `PointLight2D` (`lantern_glow.png`), `CPUParticles2D`, `Nearest`-filtered `32×32` `TileMapLayer` overlays, and single-pass `canvas_item` shaders (`sky_gradient.gdshader`, `sunbeam.gdshader`, `foliage_sway.gdshader`, `water_flow.gdshader`).
+- **Physics:** Fixed `60 Hz` tick (`physics/common/physics_ticks_per_second = 60`, `common/physics_interpolation = true`) with half-step gravity integration in `Player` for deterministic jump apexes (`112.01 px` single jump).
 
-## 2. Expandable Level & Campaign Architecture
-The game **never hardcodes a 10-level limit**. Campaign structure lives in data resources (`Resource` subclasses saved as `.tres`), decoupled from gameplay managers:
+---
+
+## 2. Decoupled Data Architecture
+
+### A. Expandable Campaign Progression (`scripts/data/`, `resources/`)
+Progression never hardcodes a 10-level limit:
 
 ```text
-CampaignConfig (.tres)
+CampaignConfig (res://resources/campaign_config.tres)
  └── worlds: Array[WorldData]
-      └── WorldData (.tres)  [e.g., world_01_virelia.tres, future world_02.tres]
-           ├── world_id: StringName
-           ├── display_name: String
+      └── WorldData (.tres)  [world_id, world_number, display_name, theme_color]
            └── levels: Array[LevelData]
-                └── LevelData (.tres)  [level_01.tres .. level_10.tres, level_11.tres ...]
+                └── LevelData (.tres)  [level_01.tres .. level_10.tres, level_11+ ...]
                      ├── level_id: StringName
                      ├── level_number: int
+                     ├── chapter_number: int      # 5 levels per Chapter in Level Select
                      ├── display_name: String
                      ├── biome_id: StringName
-                     ├── scene_path: String          # res://scenes/levels/level_XX.tscn
-                     ├── music_track: AudioStream
-                     ├── allow_double_jump: bool     # true from Level 5 onward
+                     ├── scene_path: String
+                     ├── allow_double_jump: bool  # true from Level 5 onward
                      ├── target_shards: int
                      ├── difficulty_tier: int
-                     └── next_level_id: StringName   # optional override; defaults to next index
+                     ├── subtitle: String
+                     └── intro_event_id / boss_intro_id / completion_event_id
 ```
 
-Adding **Level 11, Level 12, or World 2** only requires creating a new `.tscn` level scene + `LevelData.tres` asset and appending it to `WorldData.levels` — zero changes to `GameManager`, `LevelManager`, UI Level Select, or `SaveManager`.
+### B. Biome Visual Themes (`biome_visual_theme.gd`, `resources/biomes/`)
+Visual styling is decoupled from `LevelData` so sub-locations within the same biome share architecture while looking distinct:
 
-## 3. Autoload Singletons & Scene Flow
-Registered singletons in `project.godot` (planned for Milestone 2/3):
-1. **`GameManager`**: Tracks active campaign state (`CampaignConfig`), current `LevelData`, player lives/hearts, active checkpoint ID, pause state, and high-level game flow signals (`level_started`, `level_completed`, `game_over`, `campaign_completed`).
-2. **`LevelManager`**: Handles async/threaded scene transitions (`ResourceLoader.load_threaded_request`), checkpoint spawn resolution, level restart, and next-level advancement.
-3. **`SaveManager`**: Owns atomic versioned JSON persistence in `user://save_slot_0.json` (plus `.tmp` and `.bak` rotation) and settings persistence in `user://settings.cfg`.
-4. **`AudioManager`**: Manages `Master`, `Music`, and `SFX` buses, crossfaded biome/boss music playback, and pooled `AudioStreamPlayer` SFX nodes.
-5. **`InputManager`**: Wraps Godot `InputMap` for keyboard + gamepad, persists custom key/button bindings, applies analog stick deadzones, and emits `controls_changed`.
+- **`BiomeVisualTheme` (`scripts/data/biome_visual_theme.gd`):** Exports sky gradient stops, sun glow, `CanvasModulate` ambient tint, parallax silhouette tints, water colors, and particle tints (`forest_sunlit_glade.tres`, `forest_mossy_aqueduct.tres`).
+- **`ForestBackdrop` (`scripts/env/forest_backdrop.gd`):** Drives reusable 4-layer parallax backdrops (`layer = -10`: `SkyLayer`, `Far*`, `Mid*`, `Near*`) from an assigned `BiomeVisualTheme`.
+- **Shared TileSet (`resources/tilesets/forest_tileset.tres`):** Backed by deterministically generated [forest_terrain_atlas.png](file:///Volumes/SSD/LLM/Projects/MyFirstGame/assets/tilesets/forest_terrain_atlas.png) (`tools/generate_forest_assets.gd`) and rendered via non-colliding `TileMapLayer` visual overlays aligned strictly to verified `StaticBody2D` colliders.
 
-## 4. Collision Layer Matrix (2D)
+---
 
-| Layer | Name | Collides With | Purpose |
+## 3. Autoload Singletons & Scene Flow (`project.godot`)
+Registered autoloads in boot order:
+
+1. **`SaveManager` (`scripts/autoload/save_manager.gd`):**
+   - Owns atomic versioned JSON campaign persistence (`user://save_slot_0.json`, `SAVE_VERSION = 2` with v1 migration, `.tmp` → `.bak` rotation, and corrupted-save fallback recovery) plus separate `ConfigFile` user settings (`user://settings.cfg`).
+   - Tracks `slot_id`, `unlocked_level_ids`, `completed_levels` (`best_shards`, `moon_core`, `best_time_sec` — preserving best records on replay), `campaign_score`, `boss_defeated`, and `total_deaths`.
+   - `reset_progress()` clears campaign progression only while keeping `user://settings.cfg` intact; `reset_settings_to_defaults()` resets preferences only without touching campaign progress.
+2. **`AudioManager` (`scripts/autoload/audio_manager.gd`):**
+   - Applies linear-to-dB volume scaling to `Master`, `Music`, and `SFX` buses (`AudioServer`).
+3. **`InputManager` (`scripts/autoload/input_manager.gd`):**
+   - Wraps `InputMap` for `move_left`, `move_right`, `move_up`, `move_down`, `jump`, `attack`, `pause` across keyboard and gamepad, enforcing rebinding conflict checks and deadzone configuration.
+4. **`GameManager` (`scripts/autoload/game_manager.gd`):**
+   - Coordinates active campaign runs (`hearts`, `lives`, `shards_collected`, `moon_core_collected`, `active_checkpoint_id`, `active_checkpoint_pos`, `level_elapsed_sec`), scene transition protection (`_is_transitioning`), locked-level launch rejection (`start_level()` validates `SaveManager.is_level_unlocked()`), `continue_game()` (including campaign-completed routing to `VictoryScreen`), and dormant story/cutscene hooks (`story_event_requested`, `cutscene_state_changed`).
+
+### UI & Gameplay Flow
+```text
+MainMenu
+ ├── Continue ────────► Next Unbeaten Unlocked Level (or VictoryScreen if Level 10 cleared)
+ ├── New Game ────────► (Confirm Overlay if save exists) ─► Reset Campaign ─► Level 1
+ ├── Load Levels ─────► Scrollable World/Chapter Grid (unlocked levels only) ─► Gameplay
+ ├── Settings ────────► Audio / Display / Controls (Back returns to MainMenu or Pause)
+ └── Quit Game ───────► Clean Exit (saves preserved)
+```
+
+---
+
+## 4. Shared Level & Gameplay Systems
+- **`LevelController` (`scripts/levels/level_controller.gd`):** Wires `SpawnPoint`, `FollowCamera` bounds (`level_bounds`), `BeaconShrine` checkpoint respawning, `KillZone` lethal pit handling, `GameplayHUD` pause/overlay states, and `LevelDoor` completion transitions.
+- **`Player` (`scripts/player/player.gd`):** `60 Hz` run, crouch (`30 px` → `16 px` height with low-ceiling clearance lock), variable jump, `6`-tick coyote time, `7`-tick jump buffer, optional `allow_double_jump`, Lantern Stomp bounce, Lantern Pulse (`48 px`, `0.15 s` active / `0.45 s` cooldown), and `1.0 s` i-frames.
+- **World & Enemy Components:**
+  - World: `MovingPlatform` (`AnimatableBody2D` move-and-stay with `0.35 s` warning flash), `CrumblingPlatform` (`0.60 s` shake telegraph, overlapping-body check), `RollingBall`, `HazardSpikes` (center-based knockback + sustained overlap check), `HazardProjectile`, `Sunshard`, `MoonCore`, `BeaconShrine`, `LevelDoor`, `StoryTrigger`.
+  - Enemies: `BrambleCrawler` (wall/ledge raycast + optional `patrol_min_x`/`patrol_max_x`), `SporeHopper` (idle/telegraph/airborne state machine + optional ledge/patrol clamping), `BurstGunner` (`HIGH_CROUCH` `-22 px` / `LOW_JUMP` `-8 px` / `ALTERNATING` with color-coded `Sightline`), `ShieldedBeetle` (armored top spikes, flipped via Lantern Pulse).
+
+---
+
+## 5. 2D Collision Layer Matrix (`project.godot`)
+
+| Layer | Bit | Name | Purpose |
 |---|---|---|---|
-| 1 | `world` | Player, Enemies, Projectiles | Solid terrain, `TileMapLayer`, moving platforms, one-way platforms |
-| 2 | `player` | `world`, `hazards`, `pickups`, `checkpoints`, `triggers` | Pip `CharacterBody2D` body collider |
-| 3 | `enemies` | `world` | Enemy bodies & movement queries |
-| 4 | `player_hurtbox` | `enemy_hitbox`, `hazards` | `Area2D` receiving damage |
-| 5 | `player_attack` | `enemy_hurtbox`, `switches` | Lantern Stomp & Lantern Pulse `Area2D` |
-| 6 | `enemy_hitbox` | `player_hurtbox` | Enemy contact/attack damage & boss hitboxes |
-| 7 | `enemy_hurtbox` | `player_attack` | Vulnerable top/core zones on enemies & boss |
-| 8 | `pickups_checkpoints` | `player` | Sunshards, Moon-Cores, Beacon Shrines, Seal Gates |
+| 1 | `1` | `world` | Solid terrain, walls, moving platforms, one-way platforms |
+| 2 | `2` | `player` | Pip `CharacterBody2D` body collider |
+| 3 | `4` | `enemies` | Enemy physics bodies |
+| 4 | `8` | `player_hurtbox` | Reserved player hurtbox layer |
+| 5 | `16` | `player_attack` | Pip `PulseArea` Lantern Pulse hitbox |
+| 6 | `32` | `enemy_hitbox` | Enemy contact attack hitboxes |
+| 7 | `64` | `enemy_hurtbox` | Vulnerable enemy top stomp & Lantern Pulse zones |
+| 8 | `128` | `pickups_checkpoints` | `Sunshard`, `MoonCore`, `BeaconShrine` |
 
-## 5. Save Data & Settings Format
-- **Progress Save (`user://save_slot_0.json`):**
-  - Integer `version` field (`SAVE_VERSION = 1`) from day one for step-by-step forward migrations.
-  - Plain JSON data only (no serialized node paths or object references): `unlocked_level_ids`, `completed_levels` (`best_shards`, `moon_core_collected`, `best_time_sec`), `last_played_level_id`, `total_deaths`.
-  - Atomic write protocol: write `.tmp` → close → rotate existing save to `.bak` → rename `.tmp` to active save; fall back to `.bak` if primary fails validation.
-- **Settings (`user://settings.cfg`):**
-  - `ConfigFile` storing `audio` (Master/Music/SFX dB), `display` (fullscreen/windowed, VSync, screen shake toggle), and `input` (keyboard + controller `InputEvent` bindings and stick deadzone).
+---
 
-## 6. Apple Silicon & Cross-Platform Optimization
-- **Renderer:** Keep 2D draw calls batched cleanly with `TileMapLayer` and texture atlases; avoid heavy full-screen multi-pass post-processing shaders.
-- **Object Pooling:** Pool enemy projectiles, particle bursts, and floating pickup popups to prevent GC/allocation hitches during boss fights.
-- **Case-Sensitive Path Safety:** Strictly lowercase `res://` paths checked via `check_godot_project.py` so macOS (case-insensitive APFS) exports run cleanly on Linux and `.pck` archives.
-- **Version Control:** Initialize Git inside `/Volumes/SSD/LLM/Projects/MyFirstGame/` at Milestone 2 start with standard Godot `.gitignore` (`.godot/`, `exports/`, `*.tmp`, `*.bak`).
+## 6. Quality Assurance & Repository Hygiene
+- **Automated Verification Suites (`tests/`):**
+  - `test_milestone2.gd`: `26` physics, jump apex, crouch tunnel, rolling ball, crumbling platform, spike, door & camera assertions.
+  - `test_milestone3.gd`: `25` save/load, `.bak` fallback, `+5` future unlock, rebind conflict, enemy counterplay & Level 1 completion assertions.
+  - `test_step1_fixes.gd`: `47` main menu, Continue/New Game, transition guard, locked-level rejection, Esc/Back focus, v1→v2 migration & Settings reset assertions.
+  - `test_ui_layout.gd`: `123` control clipping/overlap/viewport checks across `MainMenu`, `LevelSelect`, `SettingsMenu`, and `VictoryScreen`.
+  - `test_step2a_campaign.gd`: `15` 5-world/50-level expansion, chapter bar, replay record preservation & story/cutscene hook assertions.
+  - `test_level_audit_1_2.gd`: `41` geometric reachability, hazard, bounded patrol, cliff-safe `SporeHopper`, `MovingFloor` carry & Level 1–2 completion assertions.
+- **Asset & Path Safety:** Strict lowercase `res://` paths validated with `check_godot_project.py --strict`; `.gitignore` excludes `.godot/`, `exports/`, `*.tmp`, `*.bak`, and macOS `._*` metadata files.

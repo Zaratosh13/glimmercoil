@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/water_flow.gdshader" id="1_water"]
+
+[sub_resource type="ShaderMaterial" id="Mat_channel"]
+shader = ExtResource("1_water")
+shader_parameter/deep_color = Color(0.11, 0.38, 0.48, 0.88)
+shader_parameter/stream_color = Color(0.3, 0.72, 0.8, 0.92)
+shader_parameter/foam_color = Color(0.84, 0.97, 0.98, 0.95)
+shader_parameter/flow_speed = 1.35
+shader_parameter/vertical_flow = 0.0
+
+[node name="WaterChannel" type="Node2D"]
+z_index = 1
+
+[node name="BasinRecess" type="Polygon2D" parent="."]
+color = Color(0.13, 0.17, 0.2, 0.95)
+polygon = PackedVector2Array(-128, -9, 128, -9, 128, 9, -128, 9)
+
+[node name="WaterFlow" type="ColorRect" parent="."]
+offset_left = -124.0
+offset_top = -6.0
+offset_right = 124.0
+offset_bottom = 6.0
+material = SubResource("Mat_channel")
+
+[node name="BottomLip" type="Polygon2D" parent="."]
+color = Color(0.42, 0.49, 0.51, 1)
+polygon = PackedVector2Array(-128, 6, 128, 6, 128, 10, -128, 10)

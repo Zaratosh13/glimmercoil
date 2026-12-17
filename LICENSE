@@ -1,0 +1,23 @@
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 zaratosh13 (Glimmercoil Development Team). All rights reserved.
+
+This repository, including all GDScript source code, Godot scenes (.tscn),
+resource files (.tres), shaders (.gdshader), original generated tilesets,
+sprites, textures, audio, tests, and design documentation (collectively, the
+"Software"), is the confidential and proprietary property of the copyright
+holder.
+
+Unless explicitly authorized in writing by the copyright holder:
+
+1. Access is granted strictly to invited repository collaborators for the sole
+   purpose of developing, testing, and maintaining Glimmercoil.
+2. You may not copy, publish, redistribute, sublicense, sell, or publicly
+   host any portion of the Software outside authorized team workflows.
+3. All original game concepts, characters (including Pip and Archon Malakor),
+   world lore, and custom visual assets remain the exclusive intellectual
+   property of the copyright holder.
+
+NO WARRANTY: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.

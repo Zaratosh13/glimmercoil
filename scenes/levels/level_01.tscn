@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/level_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -10,6 +10,14 @@
 [ext_resource type="PackedScene" path="res://scenes/world/spikes.tscn" id="8_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/bramble_crawler.tscn" id="9_crawler"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_door.tscn" id="10_door"]
+[ext_resource type="PackedScene" path="res://scenes/env/woodland_backdrop.tscn" id="11_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/env/level_01_terrain.tscn" id="12_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/env/forest_tree.tscn" id="13_tree"]
+[ext_resource type="PackedScene" path="res://scenes/env/fallen_log.tscn" id="14_log"]
+[ext_resource type="PackedScene" path="res://scenes/env/swaying_foliage.tscn" id="15_fern"]
+[ext_resource type="PackedScene" path="res://scenes/env/hanging_root.tscn" id="16_root"]
+[ext_resource type="PackedScene" path="res://scenes/env/woodland_foreground.tscn" id="17_fg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lantern_glow.png" id="18_glow"]
 
 [sub_resource type="RectangleShape2D" id="Rect_g1"]
 size = Vector2(704, 224)
@@ -36,27 +44,89 @@ size = Vector2(3200, 128)
 script = ExtResource("1_ctrl")
 level_bounds = Rect2i(0, 0, 2640, 960)
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="WoodlandBackdrop" parent="." instance=ExtResource("11_backdrop")]
 
-[node name="SkyLayer" type="ParallaxLayer" parent="ParallaxBackground"]
-motion_scale = Vector2(0, 0)
+[node name="EnvironmentProps" type="Node2D" parent="."]
 
-[node name="SkyRect" type="ColorRect" parent="ParallaxBackground/SkyLayer"]
-offset_right = 1280.0
-offset_bottom = 720.0
-color = Color(0.09, 0.22, 0.25, 1)
+[node name="TreeStart" parent="EnvironmentProps" instance=ExtResource("13_tree")]
+position = Vector2(184, 608)
 
-[node name="DistantSpires" type="ParallaxLayer" parent="ParallaxBackground"]
-motion_scale = Vector2(0.2, 0.1)
-motion_mirroring = Vector2(1280, 0)
+[node name="TreeCliff1" parent="EnvironmentProps" instance=ExtResource("13_tree")]
+position = Vector2(618, 608)
+scale = Vector2(0.86, 0.88)
 
-[node name="Spire1" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
-color = Color(0.13, 0.30, 0.33, 1)
-polygon = PackedVector2Array(80, 720, 180, 250, 260, 250, 350, 720)
+[node name="TreeShrine" parent="EnvironmentProps" instance=ExtResource("13_tree")]
+position = Vector2(968, 608)
+scale = Vector2(1.08, 1.06)
 
-[node name="Spire2" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
-color = Color(0.11, 0.26, 0.30, 1)
-polygon = PackedVector2Array(620, 720, 710, 310, 810, 310, 900, 720)
+[node name="TreeBonus" parent="EnvironmentProps" instance=ExtResource("13_tree")]
+position = Vector2(1476, 608)
+scale = Vector2(0.92, 0.94)
+
+[node name="TreeGladeEnd" parent="EnvironmentProps" instance=ExtResource("13_tree")]
+position = Vector2(2040, 608)
+scale = Vector2(1.04, 1.04)
+
+[node name="TreeDoor" parent="EnvironmentProps" instance=ExtResource("13_tree")]
+position = Vector2(2445, 608)
+scale = Vector2(0.9, 0.92)
+
+[node name="FallenLog1" parent="EnvironmentProps" instance=ExtResource("14_log")]
+position = Vector2(298, 608)
+
+[node name="FallenLog2" parent="EnvironmentProps" instance=ExtResource("14_log")]
+position = Vector2(1152, 608)
+scale = Vector2(-0.9, 0.95)
+
+[node name="FallenLog3" parent="EnvironmentProps" instance=ExtResource("14_log")]
+position = Vector2(1758, 608)
+
+[node name="Fern1" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(68, 608)
+
+[node name="Fern2" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(246, 608)
+scale = Vector2(0.85, 0.85)
+
+[node name="Fern3" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(548, 608)
+
+[node name="Fern4" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(842, 608)
+scale = Vector2(0.9, 0.95)
+
+[node name="Fern5" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(1110, 608)
+
+[node name="Fern6" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(1394, 608)
+scale = Vector2(1.05, 0.95)
+
+[node name="Fern7" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(1716, 608)
+
+[node name="Fern8" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(1986, 608)
+scale = Vector2(0.9, 0.9)
+
+[node name="Fern9" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(2320, 608)
+
+[node name="Fern10" parent="EnvironmentProps" instance=ExtResource("15_fern")]
+position = Vector2(2586, 608)
+scale = Vector2(0.95, 1)
+
+[node name="BoulderStart" type="Polygon2D" parent="EnvironmentProps"]
+z_index = -4
+position = Vector2(142, 608)
+color = Color(0.38, 0.44, 0.41, 1)
+polygon = PackedVector2Array(-20, 0, -16, -14, -2, -20, 14, -14, 22, 0)
+
+[node name="BoulderShrine" type="Polygon2D" parent="EnvironmentProps"]
+z_index = -4
+position = Vector2(1018, 608)
+color = Color(0.38, 0.44, 0.41, 1)
+polygon = PackedVector2Array(-24, 0, -18, -16, -4, -22, 16, -12, 24, 0)
 
 [node name="Geometry" type="Node2D" parent="."]
 
@@ -66,29 +136,17 @@ position = Vector2(352, 720)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ground1"]
 shape = SubResource("Rect_g1")
 
-[node name="Visual" type="Polygon2D" parent="Geometry/Ground1"]
-color = Color(0.20, 0.44, 0.34, 1)
-polygon = PackedVector2Array(-352, -112, 352, -112, 352, 112, -352, 112)
-
 [node name="Step1" type="StaticBody2D" parent="Geometry"]
 position = Vector2(448, 560)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Step1"]
 shape = SubResource("Rect_step")
 
-[node name="Visual" type="Polygon2D" parent="Geometry/Step1"]
-color = Color(0.28, 0.56, 0.42, 1)
-polygon = PackedVector2Array(-64, -16, 64, -16, 64, 16, -64, 16)
-
 [node name="Ground2" type="StaticBody2D" parent="Geometry"]
 position = Vector2(1184, 720)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ground2"]
 shape = SubResource("Rect_g2")
-
-[node name="Visual" type="Polygon2D" parent="Geometry/Ground2"]
-color = Color(0.20, 0.44, 0.34, 1)
-polygon = PackedVector2Array(-384, -112, 384, -112, 384, 112, -384, 112)
 
 [node name="BonusLedge" type="StaticBody2D" parent="Geometry"]
 position = Vector2(1280, 520)
@@ -97,9 +155,29 @@ position = Vector2(1280, 520)
 shape = SubResource("Rect_high_ledge")
 one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="Geometry/BonusLedge"]
-color = Color(0.68, 0.54, 0.30, 1)
-polygon = PackedVector2Array(-80, -12, 80, -12, 80, 12, -80, 12)
+[node name="BranchBase" type="Polygon2D" parent="Geometry/BonusLedge"]
+color = Color(0.45, 0.29, 0.16, 1)
+polygon = PackedVector2Array(-80, -8, 80, -8, 76, 12, 24, 9, -28, 12, -76, 10)
+
+[node name="WoodGrain" type="Polygon2D" parent="Geometry/BonusLedge"]
+color = Color(0.62, 0.43, 0.24, 1)
+polygon = PackedVector2Array(-74, -5, 74, -5, 72, 3, -72, 3)
+
+[node name="MossTop" type="Polygon2D" parent="Geometry/BonusLedge"]
+color = Color(0.35, 0.69, 0.34, 1)
+polygon = PackedVector2Array(-80, -12, 80, -12, 78, -5, 42, -3, 12, -7, -24, -4, -58, -7, -78, -5)
+
+[node name="SunCrest" type="Polygon2D" parent="Geometry/BonusLedge"]
+color = Color(0.56, 0.84, 0.41, 1)
+polygon = PackedVector2Array(-76, -12, 76, -12, 76, -9, -76, -9)
+
+[node name="HangingMossL" parent="Geometry/BonusLedge" instance=ExtResource("16_root")]
+position = Vector2(-46, 10)
+scale = Vector2(0.7, 0.6)
+
+[node name="HangingMossR" parent="Geometry/BonusLedge" instance=ExtResource("16_root")]
+position = Vector2(44, 10)
+scale = Vector2(0.7, 0.55)
 
 [node name="Ground3" type="StaticBody2D" parent="Geometry"]
 position = Vector2(2160, 720)
@@ -107,9 +185,7 @@ position = Vector2(2160, 720)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ground3"]
 shape = SubResource("Rect_g3")
 
-[node name="Visual" type="Polygon2D" parent="Geometry/Ground3"]
-color = Color(0.20, 0.44, 0.34, 1)
-polygon = PackedVector2Array(-480, -112, 480, -112, 480, 112, -480, 112)
+[node name="Level01Terrain" parent="Geometry" instance=ExtResource("12_terrain")]
 
 [node name="WallLeft" type="StaticBody2D" parent="Geometry"]
 position = Vector2(-16, 480)
@@ -195,5 +271,67 @@ collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone"]
 shape = SubResource("Rect_kill")
+
+[node name="LightingAndAtmosphere" type="Node2D" parent="."]
+
+[node name="BiomeTint" type="CanvasModulate" parent="LightingAndAtmosphere"]
+color = Color(0.98, 0.99, 0.94, 1)
+
+[node name="ShrineLight" type="PointLight2D" parent="LightingAndAtmosphere"]
+position = Vector2(1060, 574)
+color = Color(1, 0.91, 0.62, 1)
+energy = 0.42
+texture = ExtResource("18_glow")
+texture_scale = 2.1
+
+[node name="BonusLight" type="PointLight2D" parent="LightingAndAtmosphere"]
+position = Vector2(1280, 456)
+color = Color(0.7, 0.98, 0.95, 1)
+energy = 0.36
+texture = ExtResource("18_glow")
+texture_scale = 1.9
+
+[node name="DoorLight" type="PointLight2D" parent="LightingAndAtmosphere"]
+position = Vector2(2520, 572)
+color = Color(0.68, 0.98, 0.85, 1)
+energy = 0.45
+texture = ExtResource("18_glow")
+texture_scale = 2.2
+
+[node name="AmbientPollen" type="CPUParticles2D" parent="LightingAndAtmosphere"]
+position = Vector2(1320, 440)
+amount = 24
+lifetime = 4.2
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(1300, 180)
+direction = Vector2(0.4, -0.25)
+spread = 35.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 10.0
+initial_velocity_max = 24.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.99, 0.91, 0.48, 0.72)
+
+[node name="DriftingLeaves" type="CPUParticles2D" parent="LightingAndAtmosphere"]
+position = Vector2(1320, 260)
+amount = 14
+lifetime = 5.0
+preprocess = 2.5
+emission_shape = 3
+emission_rect_extents = Vector2(1300, 60)
+direction = Vector2(-0.5, 0.85)
+spread = 28.0
+gravity = Vector2(4, 14)
+initial_velocity_min = 22.0
+initial_velocity_max = 42.0
+angular_velocity_min = -45.0
+angular_velocity_max = 45.0
+scale_amount_min = 3.5
+scale_amount_max = 6.0
+color = Color(0.44, 0.76, 0.36, 0.78)
+
+[node name="WoodlandForeground" parent="." instance=ExtResource("17_fg")]
 
 [node name="GameplayHUD" parent="." instance=ExtResource("4_hud")]

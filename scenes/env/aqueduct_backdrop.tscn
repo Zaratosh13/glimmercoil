@@ -1,0 +1,151 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/env/forest_backdrop.gd" id="1_ctrl"]
+[ext_resource type="Resource" path="res://resources/biomes/forest_mossy_aqueduct.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://shaders/sky_gradient.gdshader" id="3_sky"]
+[ext_resource type="Shader" path="res://shaders/water_flow.gdshader" id="4_water"]
+[ext_resource type="Shader" path="res://shaders/foliage_sway.gdshader" id="5_sway"]
+
+[sub_resource type="ShaderMaterial" id="Mat_sky"]
+shader = ExtResource("3_sky")
+shader_parameter/top_color = Color(0.11, 0.2, 0.27, 1)
+shader_parameter/mid_color = Color(0.19, 0.33, 0.38, 1)
+shader_parameter/horizon_color = Color(0.32, 0.48, 0.48, 1)
+shader_parameter/glow_color = Color(0.62, 0.85, 0.84, 0.28)
+shader_parameter/glow_center = Vector2(0.35, 0.26)
+shader_parameter/glow_radius = 0.38
+
+[sub_resource type="ShaderMaterial" id="Mat_waterfall"]
+shader = ExtResource("4_water")
+shader_parameter/deep_color = Color(0.13, 0.4, 0.49, 0.72)
+shader_parameter/stream_color = Color(0.34, 0.74, 0.82, 0.84)
+shader_parameter/foam_color = Color(0.84, 0.96, 0.98, 0.9)
+shader_parameter/flow_speed = 1.45
+shader_parameter/vertical_flow = 1.0
+
+[sub_resource type="ShaderMaterial" id="Mat_roots"]
+shader = ExtResource("5_sway")
+shader_parameter/sway_strength = 3.0
+shader_parameter/sway_speed = 1.25
+shader_parameter/phase_offset = 1.1
+shader_parameter/anchor_y = 0.0
+shader_parameter/height_span = 120.0
+shader_parameter/invert_anchor = true
+
+[node name="AqueductBackdrop" type="ParallaxBackground"]
+layer = -10
+script = ExtResource("1_ctrl")
+theme = ExtResource("2_theme")
+
+[node name="SkyLayer" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0, 0)
+
+[node name="SkyRect" type="ColorRect" parent="SkyLayer"]
+offset_left = -160.0
+offset_top = -120.0
+offset_right = 1520.0
+offset_bottom = 860.0
+material = SubResource("Mat_sky")
+color = Color(0.2, 0.35, 0.4, 1)
+
+[node name="DistantCanyon" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.12, 0.05)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="ValleySilhouette" type="Polygon2D" parent="DistantCanyon" groups=["far_silhouette"]]
+color = Color(0.75, 0.85, 0.88, 0.85)
+polygon = PackedVector2Array(0, 820, 0, 310, 180, 355, 360, 395, 580, 370, 760, 410, 980, 345, 1180, 305, 1280, 325, 1280, 820)
+
+[node name="UpperViaductDeck" type="Polygon2D" parent="DistantCanyon" groups=["far_silhouette"]]
+color = Color(0.75, 0.85, 0.88, 0.72)
+polygon = PackedVector2Array(0, 238, 1280, 238, 1280, 268, 0, 268)
+
+[node name="UpperPier1" type="Polygon2D" parent="DistantCanyon" groups=["far_silhouette"]]
+color = Color(0.75, 0.85, 0.88, 0.72)
+polygon = PackedVector2Array(120, 268, 185, 268, 195, 820, 110, 820)
+
+[node name="UpperPier2" type="Polygon2D" parent="DistantCanyon" groups=["far_silhouette"]]
+color = Color(0.75, 0.85, 0.88, 0.72)
+polygon = PackedVector2Array(540, 268, 605, 268, 615, 820, 530, 820)
+
+[node name="UpperPier3" type="Polygon2D" parent="DistantCanyon" groups=["far_silhouette"]]
+color = Color(0.75, 0.85, 0.88, 0.72)
+polygon = PackedVector2Array(960, 268, 1025, 268, 1035, 820, 950, 820)
+
+[node name="MidAqueduct" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.32, 0.14)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="ColonnadeBeam" type="Polygon2D" parent="MidAqueduct" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.84, 0.88)
+polygon = PackedVector2Array(0, 290, 520, 290, 548, 316, 480, 332, 410, 332, 370, 372, 200, 372, 160, 332, 0, 332)
+
+[node name="ColonnadeBeam2" type="Polygon2D" parent="MidAqueduct" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.84, 0.88)
+polygon = PackedVector2Array(740, 305, 1280, 305, 1280, 345, 960, 345, 920, 382, 740, 345)
+
+[node name="MidPier1" type="Polygon2D" parent="MidAqueduct" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.84, 0.88)
+polygon = PackedVector2Array(60, 330, 145, 330, 158, 820, 48, 820)
+
+[node name="MidPier2" type="Polygon2D" parent="MidAqueduct" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.84, 0.88)
+polygon = PackedVector2Array(375, 330, 455, 330, 468, 820, 362, 820)
+
+[node name="MidPier3" type="Polygon2D" parent="MidAqueduct" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.84, 0.88)
+polygon = PackedVector2Array(840, 345, 920, 345, 932, 820, 828, 820)
+
+[node name="MidWaterfall1" type="ColorRect" parent="MidAqueduct"]
+offset_left = 248.0
+offset_top = 332.0
+offset_right = 294.0
+offset_bottom = 820.0
+material = SubResource("Mat_waterfall")
+
+[node name="MidWaterfall2" type="ColorRect" parent="MidAqueduct"]
+offset_left = 1095.0
+offset_top = 345.0
+offset_right = 1132.0
+offset_bottom = 820.0
+material = SubResource("Mat_waterfall")
+
+[node name="MistPoolBand" type="Polygon2D" parent="MidAqueduct"]
+polygon = PackedVector2Array(0, 480, 1280, 480, 1280, 820, 0, 820)
+vertex_colors = PackedColorArray(0.56, 0.82, 0.84, 0, 0.56, 0.82, 0.84, 0, 0.56, 0.82, 0.84, 0.24, 0.56, 0.82, 0.84, 0.24)
+
+[node name="NearVaults" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.54, 0.24)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="VaultColumn1" type="Polygon2D" parent="NearVaults" groups=["near_silhouette"]]
+color = Color(0.68, 0.8, 0.8, 0.72)
+polygon = PackedVector2Array(192, 180, 224, 168, 258, 184, 274, 186, 278, 820, 188, 820)
+
+[node name="VaultCapital1" type="Polygon2D" parent="NearVaults" groups=["near_silhouette"]]
+color = Color(0.68, 0.8, 0.8, 0.78)
+polygon = PackedVector2Array(180, 198, 286, 198, 278, 218, 188, 218)
+
+[node name="VaultColumn2" type="Polygon2D" parent="NearVaults" groups=["near_silhouette"]]
+color = Color(0.68, 0.8, 0.8, 0.72)
+polygon = PackedVector2Array(780, 208, 816, 198, 850, 216, 858, 820, 772, 820)
+
+[node name="VaultCapital2" type="Polygon2D" parent="NearVaults" groups=["near_silhouette"]]
+color = Color(0.68, 0.8, 0.8, 0.78)
+polygon = PackedVector2Array(768, 228, 868, 228, 858, 248, 774, 248)
+
+[node name="HangingRoots1" type="Polygon2D" parent="NearVaults" groups=["near_silhouette"]]
+position = Vector2(460, 0)
+material = SubResource("Mat_roots")
+color = Color(0.28, 0.56, 0.42, 0.72)
+polygon = PackedVector2Array(-38, 0, -24, 96, -12, 42, 2, 134, 16, 48, 28, 108, 42, 0)
+
+[node name="HangingRoots2" type="Polygon2D" parent="NearVaults" groups=["near_silhouette"]]
+position = Vector2(1010, 0)
+material = SubResource("Mat_roots")
+color = Color(0.28, 0.56, 0.42, 0.72)
+polygon = PackedVector2Array(-32, 0, -18, 118, -4, 46, 10, 92, 24, 52, 34, 128, 48, 0)
+
+[node name="CoolHazeVeil" type="Polygon2D" parent="NearVaults"]
+polygon = PackedVector2Array(0, 280, 1280, 280, 1280, 820, 0, 820)
+vertex_colors = PackedColorArray(0.22, 0.4, 0.45, 0, 0.22, 0.4, 0.45, 0, 0.22, 0.4, 0.45, 0.26, 0.22, 0.4, 0.45, 0.26)

@@ -1,0 +1,145 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/env/forest_backdrop.gd" id="1_ctrl"]
+[ext_resource type="Resource" path="res://resources/biomes/forest_sunlit_glade.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://shaders/sky_gradient.gdshader" id="3_sky"]
+[ext_resource type="Shader" path="res://shaders/sunbeam.gdshader" id="4_ray"]
+[ext_resource type="Shader" path="res://shaders/foliage_sway.gdshader" id="5_sway"]
+
+[sub_resource type="ShaderMaterial" id="Mat_sky"]
+shader = ExtResource("3_sky")
+shader_parameter/top_color = Color(0.45, 0.72, 0.68, 1)
+shader_parameter/mid_color = Color(0.73, 0.88, 0.74, 1)
+shader_parameter/horizon_color = Color(0.95, 0.91, 0.74, 1)
+shader_parameter/glow_color = Color(1, 0.96, 0.76, 0.52)
+shader_parameter/glow_center = Vector2(0.74, 0.22)
+shader_parameter/glow_radius = 0.34
+
+[sub_resource type="ShaderMaterial" id="Mat_ray"]
+shader = ExtResource("4_ray")
+shader_parameter/ray_color = Color(1, 0.96, 0.74, 0.16)
+shader_parameter/shimmer_speed = 0.5
+shader_parameter/sway_amount = 0.025
+
+[sub_resource type="ShaderMaterial" id="Mat_garland"]
+shader = ExtResource("5_sway")
+shader_parameter/sway_strength = 3.5
+shader_parameter/sway_speed = 1.4
+shader_parameter/phase_offset = 0.6
+shader_parameter/anchor_y = 0.0
+shader_parameter/height_span = 110.0
+shader_parameter/invert_anchor = true
+
+[node name="WoodlandBackdrop" type="ParallaxBackground"]
+layer = -10
+script = ExtResource("1_ctrl")
+theme = ExtResource("2_theme")
+
+[node name="SkyLayer" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0, 0)
+
+[node name="SkyRect" type="ColorRect" parent="SkyLayer"]
+offset_left = -160.0
+offset_top = -120.0
+offset_right = 1520.0
+offset_bottom = 860.0
+material = SubResource("Mat_sky")
+color = Color(0.8, 0.9, 0.78, 1)
+
+[node name="FarCanopy" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.1, 0.04)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="RidgeBack" type="Polygon2D" parent="FarCanopy" groups=["far_silhouette"]]
+color = Color(0.78, 0.88, 0.82, 0.68)
+polygon = PackedVector2Array(0, 820, 0, 395, 140, 355, 290, 385, 440, 330, 620, 372, 780, 335, 960, 368, 1140, 342, 1280, 395, 1280, 820)
+
+[node name="DistantPine1" type="Polygon2D" parent="FarCanopy" groups=["far_silhouette"]]
+color = Color(0.72, 0.84, 0.78, 0.8)
+polygon = PackedVector2Array(90, 820, 145, 295, 200, 820)
+
+[node name="DistantPine2" type="Polygon2D" parent="FarCanopy" groups=["far_silhouette"]]
+color = Color(0.72, 0.84, 0.78, 0.8)
+polygon = PackedVector2Array(510, 820, 560, 270, 615, 820)
+
+[node name="DistantPine3" type="Polygon2D" parent="FarCanopy" groups=["far_silhouette"]]
+color = Color(0.72, 0.84, 0.78, 0.8)
+polygon = PackedVector2Array(930, 820, 985, 285, 1040, 820)
+
+[node name="MidCanopy" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.28, 0.12)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="TrunkMid1" type="Polygon2D" parent="MidCanopy" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.74, 0.78)
+polygon = PackedVector2Array(135, 820, 165, 210, 205, 210, 240, 820)
+
+[node name="CanopyMid1" type="Polygon2D" parent="MidCanopy" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.74, 0.82)
+polygon = PackedVector2Array(55, 242, 95, 165, 145, 152, 185, 122, 232, 148, 280, 168, 310, 235, 255, 280, 110, 282)
+
+[node name="TrunkMid2" type="Polygon2D" parent="MidCanopy" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.74, 0.78)
+polygon = PackedVector2Array(640, 820, 672, 235, 712, 235, 745, 820)
+
+[node name="CanopyMid2" type="Polygon2D" parent="MidCanopy" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.74, 0.82)
+polygon = PackedVector2Array(558, 272, 608, 182, 654, 162, 700, 146, 748, 165, 795, 192, 828, 265, 760, 305, 622, 305)
+
+[node name="TrunkMid3" type="Polygon2D" parent="MidCanopy" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.74, 0.78)
+polygon = PackedVector2Array(1080, 820, 1108, 225, 1144, 225, 1175, 820)
+
+[node name="CanopyMid3" type="Polygon2D" parent="MidCanopy" groups=["mid_silhouette"]]
+color = Color(0.72, 0.84, 0.74, 0.82)
+polygon = PackedVector2Array(1008, 258, 1054, 174, 1098, 152, 1138, 140, 1185, 164, 1222, 192, 1248, 255, 1175, 295, 1052, 295)
+
+[node name="Sunbeam1" type="ColorRect" parent="MidCanopy"]
+offset_left = 270.0
+offset_top = 40.0
+offset_right = 430.0
+offset_bottom = 660.0
+material = SubResource("Mat_ray")
+
+[node name="Sunbeam2" type="ColorRect" parent="MidCanopy"]
+offset_left = 830.0
+offset_top = 20.0
+offset_right = 995.0
+offset_bottom = 640.0
+material = SubResource("Mat_ray")
+
+[node name="NearWoodland" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.5, 0.2)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="TrunkNear1" type="Polygon2D" parent="NearWoodland" groups=["near_silhouette"]]
+color = Color(0.68, 0.82, 0.7, 0.56)
+polygon = PackedVector2Array(325, 820, 355, 120, 392, 120, 425, 820)
+
+[node name="CanopyNear1" type="Polygon2D" parent="NearWoodland" groups=["near_silhouette"]]
+color = Color(0.68, 0.82, 0.7, 0.52)
+polygon = PackedVector2Array(255, 138, 305, 65, 375, 45, 445, 72, 488, 138, 425, 172, 315, 172)
+
+[node name="TrunkNear2" type="Polygon2D" parent="NearWoodland" groups=["near_silhouette"]]
+color = Color(0.68, 0.82, 0.7, 0.56)
+polygon = PackedVector2Array(865, 820, 892, 110, 926, 110, 958, 820)
+
+[node name="CanopyNear2" type="Polygon2D" parent="NearWoodland" groups=["near_silhouette"]]
+color = Color(0.68, 0.82, 0.7, 0.52)
+polygon = PackedVector2Array(800, 130, 850, 58, 912, 38, 980, 62, 1022, 128, 960, 165, 845, 165)
+
+[node name="VineGarland1" type="Polygon2D" parent="NearWoodland" groups=["near_silhouette"]]
+position = Vector2(360, 168)
+material = SubResource("Mat_garland")
+color = Color(0.56, 0.78, 0.54, 0.62)
+polygon = PackedVector2Array(-35, 0, -24, 58, -14, 24, 0, 86, 14, 32, 26, 68, 38, 0)
+
+[node name="VineGarland2" type="Polygon2D" parent="NearWoodland" groups=["near_silhouette"]]
+position = Vector2(905, 158)
+material = SubResource("Mat_garland")
+color = Color(0.56, 0.78, 0.54, 0.62)
+polygon = PackedVector2Array(-42, 0, -28, 74, -12, 34, 4, 92, 18, 42, 32, 64, 44, 0)
+
+[node name="AtmosphereVeil" type="Polygon2D" parent="NearWoodland"]
+polygon = PackedVector2Array(0, 260, 1280, 260, 1280, 820, 0, 820)
+vertex_colors = PackedColorArray(0.84, 0.93, 0.82, 0, 0.84, 0.93, 0.82, 0, 0.84, 0.93, 0.82, 0.36, 0.84, 0.93, 0.82, 0.36)
