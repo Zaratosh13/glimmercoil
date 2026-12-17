@@ -1,0 +1,14 @@
+# Godot 4
+.godot/
+*.translation
+
+# Exports & temp saves
+exports/
+*.tmp
+*.bak
+
+# macOS
+.DS_Store
+._*
+run.log
+jump_log.csv

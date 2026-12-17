@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/crumbling_platform.gd" id="1_crumble"]
+
+[sub_resource type="RectangleShape2D" id="Rect_body"]
+size = Vector2(96, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_trigger"]
+size = Vector2(92, 8)
+
+[node name="CrumblingPlatform" type="StaticBody2D"]
+collision_layer = 1
+script = ExtResource("1_crumble")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Rect_body")
+
+[node name="Visual" type="Polygon2D" parent="."]
+color = Color(0.62, 0.5, 0.36, 1)
+polygon = PackedVector2Array(-48, -10, 48, -10, 48, 10, -48, 10)
+
+[node name="StepTrigger" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StepTrigger"]
+position = Vector2(0, -14)
+shape = SubResource("Rect_trigger")

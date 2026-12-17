@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/beacon_shrine.gd" id="1_shrine"]
+
+[sub_resource type="RectangleShape2D" id="Rect_shrine"]
+size = Vector2(36, 48)
+
+[node name="BeaconShrine" type="Area2D" groups=["checkpoints"]]
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("1_shrine")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("Rect_shrine")
+
+[node name="Pillar" type="Polygon2D" parent="."]
+color = Color(0.36, 0.4, 0.44, 1)
+polygon = PackedVector2Array(-12, 0, 12, 0, 9, -32, -9, -32)
+
+[node name="Flame" type="Polygon2D" parent="."]
+position = Vector2(0, -40)
+color = Color(0.3, 0.34, 0.38, 0.5)
+polygon = PackedVector2Array(0, -10, 7, 0, 0, 7, -7, 0)
+
+[node name="SpawnMarker" type="Marker2D" parent="."]
+position = Vector2(0, -8)

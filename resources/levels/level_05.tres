@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_05"
+level_number = 5
+chapter_number = 1
+display_name = "Pendulum Works"
+biome_id = &"foundry"
+allow_double_jump = true
+target_shards = 16
+difficulty_tier = 5
+subtitle = "Aether Hop Double Jump unlocked"

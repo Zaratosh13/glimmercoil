@@ -1,0 +1,224 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/gameplay_hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/world/sunshard.tscn" id="5_shard"]
+[ext_resource type="PackedScene" path="res://scenes/world/moon_core.tscn" id="6_moon"]
+[ext_resource type="PackedScene" path="res://scenes/world/beacon_shrine.tscn" id="7_beacon"]
+[ext_resource type="PackedScene" path="res://scenes/world/spikes.tscn" id="8_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/world/crumbling_platform.tscn" id="9_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/world/rolling_ball.tscn" id="10_ball"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/burst_gunner.tscn" id="11_gunner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spore_hopper.tscn" id="12_hopper"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shielded_beetle.tscn" id="13_beetle"]
+[ext_resource type="Script" path="res://scripts/world/moving_platform.gd" id="14_moving"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_door.tscn" id="15_door"]
+
+[sub_resource type="RectangleShape2D" id="Rect_g1"]
+size = Vector2(768, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_g2"]
+size = Vector2(704, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_tunnel"]
+size = Vector2(112, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_moving"]
+size = Vector2(128, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_g3"]
+size = Vector2(896, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(32, 960)
+
+[sub_resource type="RectangleShape2D" id="Rect_kill"]
+size = Vector2(3400, 128)
+
+[node name="Level02" type="Node2D"]
+script = ExtResource("1_ctrl")
+level_bounds = Rect2i(0, 0, 3200, 960)
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="SkyLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0, 0)
+
+[node name="SkyRect" type="ColorRect" parent="ParallaxBackground/SkyLayer"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.08, 0.17, 0.22, 1)
+
+[node name="DistantSpires" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.2, 0.1)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="Aqueduct1" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
+color = Color(0.14, 0.24, 0.30, 1)
+polygon = PackedVector2Array(60, 720, 60, 290, 220, 290, 220, 720)
+
+[node name="Aqueduct2" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
+color = Color(0.12, 0.22, 0.28, 1)
+polygon = PackedVector2Array(580, 720, 580, 240, 740, 240, 740, 720)
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="Ground1" type="StaticBody2D" parent="Geometry"]
+position = Vector2(384, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ground1"]
+shape = SubResource("Rect_g1")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/Ground1"]
+color = Color(0.22, 0.38, 0.36, 1)
+polygon = PackedVector2Array(-384, -112, 384, -112, 384, 112, -384, 112)
+
+[node name="Crumbling1" parent="Geometry" instance=ExtResource("9_crumble")]
+position = Vector2(896, 618)
+
+[node name="Ground2" type="StaticBody2D" parent="Geometry"]
+position = Vector2(1376, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ground2"]
+shape = SubResource("Rect_g2")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/Ground2"]
+color = Color(0.22, 0.38, 0.36, 1)
+polygon = PackedVector2Array(-352, -112, 352, -112, 352, 112, -352, 112)
+
+[node name="CrouchTunnel" type="StaticBody2D" parent="Geometry"]
+position = Vector2(1240, 570)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/CrouchTunnel"]
+shape = SubResource("Rect_tunnel")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/CrouchTunnel"]
+color = Color(0.32, 0.48, 0.45, 1)
+polygon = PackedVector2Array(-56, -12, 56, -12, 56, 12, -56, 12)
+
+[node name="MovingFloor" type="AnimatableBody2D" parent="Geometry"]
+position = Vector2(1840, 608)
+script = ExtResource("14_moving")
+offset = Vector2(240, 0)
+travel_time = 2.0
+pause_time = 1.2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/MovingFloor"]
+shape = SubResource("Rect_moving")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/MovingFloor"]
+color = Color(0.76, 0.56, 0.28, 1)
+polygon = PackedVector2Array(-64, -12, 64, -12, 64, 12, -64, 12)
+
+[node name="Ground3" type="StaticBody2D" parent="Geometry"]
+position = Vector2(2688, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ground3"]
+shape = SubResource("Rect_g3")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/Ground3"]
+color = Color(0.22, 0.38, 0.36, 1)
+polygon = PackedVector2Array(-448, -112, 448, -112, 448, 112, -448, 112)
+
+[node name="WallLeft" type="StaticBody2D" parent="Geometry"]
+position = Vector2(-16, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallLeft"]
+shape = SubResource("Rect_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="Geometry"]
+position = Vector2(3152, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallRight"]
+shape = SubResource("Rect_wall")
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="Spikes1" parent="Hazards" instance=ExtResource("8_spikes")]
+position = Vector2(320, 608)
+spike_count = 4
+
+[node name="RollingBall" parent="Hazards" instance=ExtResource("10_ball")]
+position = Vector2(720, 594)
+travel_distance = 320.0
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="SporeHopper" parent="Enemies" instance=ExtResource("12_hopper")]
+position = Vector2(620, 608)
+
+[node name="BurstGunner" parent="Enemies" instance=ExtResource("11_gunner")]
+position = Vector2(1620, 608)
+aim_mode = 2
+
+[node name="ShieldedBeetle" parent="Enemies" instance=ExtResource("13_beetle")]
+position = Vector2(2580, 608)
+
+[node name="Collectibles" type="Node2D" parent="."]
+
+[node name="Shard01" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(220, 580)
+
+[node name="Shard02" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(352, 536)
+
+[node name="Shard03" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(540, 580)
+
+[node name="Shard04" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(896, 560)
+
+[node name="Shard05" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(1240, 530)
+
+[node name="Shard06" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(1420, 580)
+
+[node name="Shard07" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(1500, 580)
+
+[node name="Shard08" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(1960, 540)
+
+[node name="Shard09" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(2360, 580)
+
+[node name="Shard10" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(2560, 520)
+
+[node name="Shard11" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(2760, 580)
+
+[node name="Shard12" parent="Collectibles" instance=ExtResource("5_shard")]
+position = Vector2(2840, 580)
+
+[node name="MoonCore" parent="Collectibles" instance=ExtResource("6_moon")]
+position = Vector2(1240, 470)
+
+[node name="BeaconShrine" parent="." instance=ExtResource("7_beacon")]
+position = Vector2(1100, 608)
+
+[node name="LevelDoor" parent="." instance=ExtResource("15_door")]
+position = Vector2(2980, 608)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(112, 592)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(112, 592)
+
+[node name="FollowCamera" type="Camera2D" parent="."]
+script = ExtResource("3_camera")
+target_path = NodePath("../Player")
+
+[node name="KillZone" type="Area2D" parent="."]
+position = Vector2(1600, 820)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone"]
+shape = SubResource("Rect_kill")
+
+[node name="GameplayHUD" parent="." instance=ExtResource("4_hud")]

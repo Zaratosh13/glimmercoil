@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_09"
+level_number = 9
+chapter_number = 2
+display_name = "The Ascent of Seals"
+biome_id = &"spire"
+allow_double_jump = true
+target_shards = 20
+difficulty_tier = 9
+subtitle = "Expert platforming and combat synthesis"

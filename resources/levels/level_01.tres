@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_01"
+level_number = 1
+chapter_number = 1
+display_name = "Sunlit Glade"
+biome_id = &"canopy"
+scene_path = "res://scenes/levels/level_01.tscn"
+allow_double_jump = false
+target_shards = 10
+difficulty_tier = 1
+subtitle = "Run, jump, hazards, and your first Beacon Shrine"

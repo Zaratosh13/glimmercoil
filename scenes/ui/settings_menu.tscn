@@ -1,0 +1,221 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.09, 0.12, 0.96)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(760, 580)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="CenterContainer/Panel/VBox"]
+custom_minimum_size = Vector2(710, 410)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="AudioHeader" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Audio"
+
+[node name="MasterRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/MasterRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Master Volume"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/Panel/VBox/Scroll/Content/MasterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 85.0
+
+[node name="MasterValue" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/MasterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "85%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/MusicRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/Panel/VBox/Scroll/Content/MusicRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 70.0
+
+[node name="MusicValue" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "70%"
+horizontal_alignment = 2
+
+[node name="SFXRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/SFXRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "SFX Volume"
+
+[node name="SFXSlider" type="HSlider" parent="CenterContainer/Panel/VBox/Scroll/Content/SFXRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 85.0
+
+[node name="SFXValue" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/SFXRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "85%"
+horizontal_alignment = 2
+
+[node name="DisplayHeader" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Display & Gameplay"
+
+[node name="DisplayRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/DisplayRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Display Mode"
+
+[node name="DisplayModeOption" type="OptionButton" parent="CenterContainer/Panel/VBox/Scroll/Content/DisplayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 32)
+layout_mode = 2
+
+[node name="VSyncRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/VSyncRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "VSync (Off = Uncapped Max FPS)"
+
+[node name="VSyncCheck" type="CheckButton" parent="CenterContainer/Panel/VBox/Scroll/Content/VSyncRow"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+
+[node name="ShakeRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/ShakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Screen Shake"
+
+[node name="ShakeCheck" type="CheckButton" parent="CenterContainer/Panel/VBox/Scroll/Content/ShakeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+
+[node name="ControlsHeader" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Controls (Keyboard & Controller)"
+
+[node name="DeadzoneRow" type="HBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/DeadzoneRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Stick Deadzone"
+
+[node name="DeadzoneSlider" type="HSlider" parent="CenterContainer/Panel/VBox/Scroll/Content/DeadzoneRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 5.0
+max_value = 50.0
+value = 20.0
+
+[node name="DeadzoneValue" type="Label" parent="CenterContainer/Panel/VBox/Scroll/Content/DeadzoneRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "20%"
+horizontal_alignment = 2
+
+[node name="BindingsList" type="VBoxContainer" parent="CenterContainer/Panel/VBox/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SettingsStatus" type="Label" parent="CenterContainer/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Changes are saved automatically."
+horizontal_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ResetControlsButton" type="Button" parent="CenterContainer/Panel/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+text = "Reset Controls"
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+text = "Back"

@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_door.gd" id="1_door"]
+
+[sub_resource type="RectangleShape2D" id="Rect_door"]
+size = Vector2(40, 64)
+
+[node name="LevelDoor" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -32)
+shape = SubResource("Rect_door")
+
+[node name="ArchFrame" type="Polygon2D" parent="."]
+color = Color(0.42, 0.36, 0.28, 1)
+polygon = PackedVector2Array(-24, 0, -24, -64, -12, -74, 12, -74, 24, -64, 24, 0)
+
+[node name="PortalGlow" type="Polygon2D" parent="."]
+color = Color(0.28, 0.88, 0.78, 0.85)
+polygon = PackedVector2Array(-15, 0, -15, -56, 0, -64, 15, -56, 15, 0)

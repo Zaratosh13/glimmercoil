@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_02"
+level_number = 2
+chapter_number = 1
+display_name = "Mossy Aqueduct"
+biome_id = &"canopy"
+scene_path = "res://scenes/levels/level_02.tscn"
+allow_double_jump = false
+target_shards = 12
+difficulty_tier = 2
+subtitle = "Rolling iron spheres, crumbling stones, and burst gunners"

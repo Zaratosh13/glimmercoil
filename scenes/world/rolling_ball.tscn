@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/rolling_ball.gd" id="1_ball"]
+
+[sub_resource type="CircleShape2D" id="Circle_ball"]
+radius = 14.0
+
+[node name="RollingBall" type="Area2D" groups=["hazards"]]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_ball")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_ball")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="Sphere" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.36, 0.38, 0.44, 1)
+polygon = PackedVector2Array(-14, -5, -10, -11, -4, -14, 4, -14, 10, -11, 14, -5, 14, 5, 10, 11, 4, 14, -4, 14, -10, 11, -14, 5)
+
+[node name="Band" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.84, 0.56, 0.22, 1)
+polygon = PackedVector2Array(-13, -3, 13, -3, 13, 3, -13, 3)

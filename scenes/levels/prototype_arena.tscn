@@ -1,0 +1,254 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/prototype_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/world/moving_platform.gd" id="4_moving"]
+[ext_resource type="PackedScene" path="res://scenes/world/spikes.tscn" id="5_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/world/crumbling_platform.tscn" id="6_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/world/rolling_ball.tscn" id="7_ball"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/burst_gunner.tscn" id="8_gunner"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_door.tscn" id="9_door"]
+
+[sub_resource type="RectangleShape2D" id="Rect_start"]
+size = Vector2(544, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_step_low"]
+size = Vector2(96, 32)
+
+[sub_resource type="RectangleShape2D" id="Rect_step_high"]
+size = Vector2(128, 96)
+
+[sub_resource type="RectangleShape2D" id="Rect_mid_island"]
+size = Vector2(448, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_gunner_island"]
+size = Vector2(512, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_tunnel_roof"]
+size = Vector2(112, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_moving_h"]
+size = Vector2(128, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_moving_v"]
+size = Vector2(128, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_end_island"]
+size = Vector2(512, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_left"]
+size = Vector2(32, 960)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_right"]
+size = Vector2(32, 960)
+
+[sub_resource type="RectangleShape2D" id="Rect_killzone"]
+size = Vector2(3200, 128)
+
+[node name="PrototypeArena" type="Node2D"]
+script = ExtResource("1_arena")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="SkyLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0, 0)
+
+[node name="SkyRect" type="ColorRect" parent="ParallaxBackground/SkyLayer"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.09, 0.21, 0.25, 1)
+
+[node name="DistantSpires" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.2, 0.1)
+motion_mirroring = Vector2(1280, 0)
+
+[node name="Spire1" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
+color = Color(0.13, 0.29, 0.33, 1)
+polygon = PackedVector2Array(80, 720, 180, 260, 260, 260, 340, 720)
+
+[node name="Spire2" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
+color = Color(0.11, 0.25, 0.29, 1)
+polygon = PackedVector2Array(540, 720, 620, 340, 720, 340, 810, 720)
+
+[node name="Spire3" type="Polygon2D" parent="ParallaxBackground/DistantSpires"]
+color = Color(0.14, 0.31, 0.34, 1)
+polygon = PackedVector2Array(960, 720, 1050, 210, 1140, 210, 1230, 720)
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="StartGround" type="StaticBody2D" parent="Geometry"]
+position = Vector2(272, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/StartGround"]
+shape = SubResource("Rect_start")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/StartGround"]
+color = Color(0.2, 0.42, 0.34, 1)
+polygon = PackedVector2Array(-272, -112, 272, -112, 272, 112, -272, 112)
+
+[node name="StepLow" type="StaticBody2D" parent="Geometry"]
+position = Vector2(256, 592)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/StepLow"]
+shape = SubResource("Rect_step_low")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/StepLow"]
+color = Color(0.28, 0.54, 0.42, 1)
+polygon = PackedVector2Array(-48, -16, 48, -16, 48, 16, -48, 16)
+
+[node name="StepHigh" type="StaticBody2D" parent="Geometry"]
+position = Vector2(416, 560)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/StepHigh"]
+shape = SubResource("Rect_step_high")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/StepHigh"]
+color = Color(0.28, 0.54, 0.42, 1)
+polygon = PackedVector2Array(-64, -48, 64, -48, 64, 48, -64, 48)
+
+[node name="MidIsland" type="StaticBody2D" parent="Geometry"]
+position = Vector2(864, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/MidIsland"]
+shape = SubResource("Rect_mid_island")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/MidIsland"]
+color = Color(0.2, 0.42, 0.34, 1)
+polygon = PackedVector2Array(-224, -112, 224, -112, 224, 112, -224, 112)
+
+[node name="MidSpikes" parent="Geometry" instance=ExtResource("5_spikes")]
+position = Vector2(736, 608)
+spike_count = 4
+
+[node name="RollingBall" parent="Geometry" instance=ExtResource("7_ball")]
+position = Vector2(1040, 594)
+travel_distance = 340.0
+
+[node name="CrumblingBridge" parent="Geometry" instance=ExtResource("6_crumble")]
+position = Vector2(1216, 618)
+
+[node name="GunnerIsland" type="StaticBody2D" parent="Geometry"]
+position = Vector2(1600, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/GunnerIsland"]
+shape = SubResource("Rect_gunner_island")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/GunnerIsland"]
+color = Color(0.2, 0.42, 0.34, 1)
+polygon = PackedVector2Array(-256, -112, 256, -112, 256, 112, -256, 112)
+
+[node name="CrouchTunnelRoof" type="StaticBody2D" parent="Geometry"]
+position = Vector2(1472, 570)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/CrouchTunnelRoof"]
+shape = SubResource("Rect_tunnel_roof")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/CrouchTunnelRoof"]
+color = Color(0.32, 0.56, 0.45, 1)
+polygon = PackedVector2Array(-56, -12, 56, -12, 56, 12, -56, 12)
+
+[node name="BurstGunner" parent="Geometry" instance=ExtResource("8_gunner")]
+position = Vector2(1800, 608)
+aim_mode = 2
+
+[node name="MovingPlatformH" type="AnimatableBody2D" parent="Geometry"]
+position = Vector2(1944, 592)
+script = ExtResource("4_moving")
+offset = Vector2(168, 0)
+travel_time = 2.0
+pause_time = 1.2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/MovingPlatformH"]
+shape = SubResource("Rect_moving_h")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/MovingPlatformH"]
+color = Color(0.78, 0.58, 0.28, 1)
+polygon = PackedVector2Array(-64, -12, 64, -12, 64, 12, -64, 12)
+
+[node name="MovingPlatformV" type="AnimatableBody2D" parent="Geometry"]
+position = Vector2(2232, 608)
+script = ExtResource("4_moving")
+offset = Vector2(0, -152)
+travel_time = 1.8
+pause_time = 1.2
+color = Color(0.68, 0.5, 0.26, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/MovingPlatformV"]
+shape = SubResource("Rect_moving_v")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/MovingPlatformV"]
+color = Color(0.68, 0.5, 0.26, 1)
+polygon = PackedVector2Array(-64, -12, 64, -12, 64, 12, -64, 12)
+
+[node name="EndIsland" type="StaticBody2D" parent="Geometry"]
+position = Vector2(2608, 720)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/EndIsland"]
+shape = SubResource("Rect_end_island")
+
+[node name="Visual" type="Polygon2D" parent="Geometry/EndIsland"]
+color = Color(0.2, 0.42, 0.34, 1)
+polygon = PackedVector2Array(-256, -112, 256, -112, 256, 112, -256, 112)
+
+[node name="EndSpikes" parent="Geometry" instance=ExtResource("5_spikes")]
+position = Vector2(2496, 608)
+spike_count = 4
+
+[node name="WallLeft" type="StaticBody2D" parent="Geometry"]
+position = Vector2(-16, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallLeft"]
+shape = SubResource("Rect_wall_left")
+
+[node name="WallRight" type="StaticBody2D" parent="Geometry"]
+position = Vector2(2896, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallRight"]
+shape = SubResource("Rect_wall_right")
+
+[node name="LevelDoor" parent="." instance=ExtResource("9_door")]
+position = Vector2(2760, 608)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(112, 592)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(112, 592)
+
+[node name="FollowCamera" type="Camera2D" parent="."]
+script = ExtResource("3_camera")
+target_path = NodePath("../Player")
+
+[node name="KillZone" type="Area2D" parent="."]
+position = Vector2(1440, 820)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone"]
+shape = SubResource("Rect_killzone")
+
+[node name="PitWarningBar" type="Polygon2D" parent="KillZone"]
+color = Color(0.86, 0.25, 0.24, 0.45)
+polygon = PackedVector2Array(-1600, -64, 1600, -64, 1600, 64, -1600, 64)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 920.0
+offset_bottom = 104.0
+
+[node name="StatusLabel" type="Label" parent="HUD/Panel"]
+layout_mode = 2
+text = "Loading..."
+
+[node name="ClearBanner" type="Label" parent="HUD"]
+visible = false
+offset_left = 340.0
+offset_top = 150.0
+offset_right = 940.0
+offset_bottom = 200.0
+horizontal_alignment = 1
+text = "LEVEL DOOR REACHED!"

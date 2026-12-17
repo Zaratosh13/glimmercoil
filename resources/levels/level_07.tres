@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_07"
+level_number = 7
+chapter_number = 2
+display_name = "Turbine Chasm"
+biome_id = &"foundry"
+allow_double_jump = true
+target_shards = 18
+difficulty_tier = 7
+subtitle = "Gale Wasps and fast gear lifts"

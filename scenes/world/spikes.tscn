@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/spikes.gd" id="1_spikes"]
+
+[sub_resource type="RectangleShape2D" id="Rect_spikes"]
+size = Vector2(60, 13)
+
+[node name="HazardSpikes" type="Area2D" groups=["hazards"]]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_spikes")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(32, -6.5)
+shape = SubResource("Rect_spikes")
+
+[node name="VisualRoot" type="Node2D" parent="."]

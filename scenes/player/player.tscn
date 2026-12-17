@@ -1,0 +1,61 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_pip"]
+radius = 8.0
+height = 30.0
+
+[sub_resource type="CircleShape2D" id="Circle_pulse"]
+radius = 24.0
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("CapsuleShape2D_pip")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="WindKey" type="Polygon2D" parent="VisualRoot"]
+position = Vector2(-10, -16)
+color = Color(0.85, 0.68, 0.25, 1)
+polygon = PackedVector2Array(-6, -4, 0, -2, 0, 2, -6, 4)
+
+[node name="CloakBody" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.18, 0.56, 0.45, 1)
+polygon = PackedVector2Array(-10, 0, 10, 0, 8, -22, 0, -30, -8, -22)
+
+[node name="Scarf" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.95, 0.62, 0.18, 1)
+polygon = PackedVector2Array(-13, -17, -6, -21, 9, -21, 9, -16, -6, -15)
+
+[node name="Head" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.92, 0.9, 0.82, 1)
+polygon = PackedVector2Array(-7, -21, 7, -21, 7, -30, -7, -30)
+
+[node name="Eye" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.12, 0.14, 0.2, 1)
+polygon = PackedVector2Array(2, -27, 5, -27, 5, -24, 2, -24)
+
+[node name="Lantern" type="Polygon2D" parent="VisualRoot"]
+position = Vector2(11, -14)
+color = Color(1, 0.86, 0.35, 1)
+polygon = PackedVector2Array(-3, -4, 3, -4, 4, 2, -4, 2)
+
+[node name="PulseArea" type="Area2D" parent="."]
+visible = false
+position = Vector2(26, -16)
+collision_layer = 16
+collision_mask = 64
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PulseArea"]
+shape = SubResource("Circle_pulse")
+
+[node name="PulseVisual" type="Polygon2D" parent="PulseArea"]
+color = Color(1, 0.85, 0.32, 0.55)
+polygon = PackedVector2Array(-18, -12, 0, -24, 20, -14, 24, 0, 20, 14, 0, 24, -18, 12)

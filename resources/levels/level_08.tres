@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_08"
+level_number = 8
+chapter_number = 2
+display_name = "Pendulum Gauntlet"
+biome_id = &"spire"
+allow_double_jump = true
+target_shards = 18
+difficulty_tier = 8
+subtitle = "Swinging blades and collapsing spire bridges"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"level_10"
+level_number = 10
+chapter_number = 2
+display_name = "Heart of the Spindle"
+biome_id = &"spire"
+allow_double_jump = true
+target_shards = 0
+difficulty_tier = 10
+subtitle = "Final Boss: Archon Malakor"
