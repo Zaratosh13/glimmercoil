@@ -45,6 +45,10 @@ func _apply_dimensions() -> void:
 
 
 func _on_step_trigger_entered(body: Node2D) -> void:
+	_try_start_collapse(body)
+
+
+func _try_start_collapse(body: Node2D) -> void:
 	if _state != State.READY:
 		return
 	if body is Player and (body as Player).velocity.y >= -10.0:
@@ -55,6 +59,11 @@ func _on_step_trigger_entered(body: Node2D) -> void:
 
 func _process(delta: float) -> void:
 	match _state:
+		State.READY:
+			for body: Node2D in trigger_area.get_overlapping_bodies():
+				_try_start_collapse(body)
+				if _state != State.READY:
+					break
 		State.SHAKING:
 			_timer -= delta
 			visual.position = _visual_origin + Vector2(randf_range(-2.5, 2.5), randf_range(-1.0, 1.0))

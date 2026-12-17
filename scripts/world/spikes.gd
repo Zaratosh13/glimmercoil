@@ -63,8 +63,20 @@ func _rebuild_spikes() -> void:
 		visual_root.add_child(tooth)
 
 
+func _physics_process(_delta: float) -> void:
+	for body: Node2D in get_overlapping_bodies():
+		if body is Player:
+			var p: Player = body as Player
+			if not p.is_invulnerable():
+				_damage_player(p)
+
+
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player:
-		var p: Player = body as Player
-		player_hit.emit(p)
-		p.take_damage(1, global_position.x, false)
+		_damage_player(body as Player)
+
+
+func _damage_player(p: Player) -> void:
+	var center_x: float = global_position.x + float(spike_count) * SPIKE_WIDTH * 0.5
+	player_hit.emit(p)
+	p.take_damage(1, center_x, false)

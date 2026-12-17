@@ -34,7 +34,7 @@ size = Vector2(3200, 128)
 
 [node name="Level01" type="Node2D"]
 script = ExtResource("1_ctrl")
-level_bounds = Rect2i(0, 0, 2880, 960)
+level_bounds = Rect2i(0, 0, 2640, 960)
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="."]
 
@@ -91,7 +91,7 @@ color = Color(0.20, 0.44, 0.34, 1)
 polygon = PackedVector2Array(-384, -112, 384, -112, 384, 112, -384, 112)
 
 [node name="BonusLedge" type="StaticBody2D" parent="Geometry"]
-position = Vector2(1280, 504)
+position = Vector2(1280, 520)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/BonusLedge"]
 shape = SubResource("Rect_high_ledge")
@@ -133,6 +133,9 @@ spike_count = 4
 
 [node name="BrambleCrawler" parent="Enemies" instance=ExtResource("9_crawler")]
 position = Vector2(2240, 608)
+use_patrol_bounds = true
+patrol_min_x = 1956.0
+patrol_max_x = 2456.0
 
 [node name="Collectibles" type="Node2D" parent="."]
 
@@ -152,7 +155,7 @@ position = Vector2(752, 540)
 position = Vector2(940, 580)
 
 [node name="Shard06" parent="Collectibles" instance=ExtResource("5_shard")]
-position = Vector2(1280, 464)
+position = Vector2(1280, 478)
 
 [node name="Shard07" parent="Collectibles" instance=ExtResource("5_shard")]
 position = Vector2(1624, 540)
@@ -167,7 +170,7 @@ position = Vector2(2120, 580)
 position = Vector2(2360, 580)
 
 [node name="MoonCore" parent="Collectibles" instance=ExtResource("6_moon")]
-position = Vector2(1280, 424)
+position = Vector2(1280, 438)
 
 [node name="BeaconShrine" parent="." instance=ExtResource("7_beacon")]
 position = Vector2(1060, 608)

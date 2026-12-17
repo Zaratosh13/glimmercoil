@@ -8,6 +8,9 @@ signal defeated
 @export var patrol_speed: float = 78.0
 @export var start_direction: float = 1.0
 @export var hp: int = 1
+@export var use_patrol_bounds: bool = false
+@export var patrol_min_x: float = 0.0
+@export var patrol_max_x: float = 0.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var floor_ray: RayCast2D = $FloorRay
@@ -37,7 +40,16 @@ func _physics_process(delta: float) -> void:
 	velocity.x = _dir * patrol_speed
 	move_and_slide()
 
-	if is_on_wall() or (is_on_floor() and not floor_ray.is_colliding()):
+	if floor_ray != null:
+		floor_ray.force_raycast_update()
+
+	var hit_bound: bool = false
+	if use_patrol_bounds:
+		if (_dir < 0.0 and global_position.x <= patrol_min_x) or (_dir > 0.0 and global_position.x >= patrol_max_x):
+			global_position.x = clampf(global_position.x, patrol_min_x, patrol_max_x)
+			hit_bound = true
+
+	if hit_bound or is_on_wall() or (is_on_floor() and not floor_ray.is_colliding()):
 		_dir = -_dir
 		_sync_facing()
 
@@ -47,6 +59,7 @@ func _sync_facing() -> void:
 		visual_root.scale.x = _dir
 	if floor_ray != null:
 		floor_ray.position.x = _dir * 14.0
+		floor_ray.force_raycast_update()
 
 
 func _on_stomp_zone_entered(body: Node2D) -> void:

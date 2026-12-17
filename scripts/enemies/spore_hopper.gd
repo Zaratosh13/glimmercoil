@@ -9,6 +9,9 @@ signal defeated
 @export var hop_speed_x: float = 155.0
 @export var hop_velocity_y: float = -410.0
 @export var hp: int = 1
+@export var use_patrol_bounds: bool = false
+@export var patrol_min_x: float = 0.0
+@export var patrol_max_x: float = 0.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var cap: Polygon2D = $VisualRoot/Cap
@@ -62,6 +65,13 @@ func _physics_process(delta: float) -> void:
 			visual_root.scale = Vector2(0.86, 1.18)
 
 	move_and_slide()
+	if use_patrol_bounds:
+		if global_position.x < patrol_min_x:
+			global_position.x = patrol_min_x
+			velocity.x = maxf(velocity.x, 0.0)
+		elif global_position.x > patrol_max_x:
+			global_position.x = patrol_max_x
+			velocity.x = minf(velocity.x, 0.0)
 
 
 func _launch_hop() -> void:
@@ -69,7 +79,12 @@ func _launch_hop() -> void:
 	var dir: float = signf(p.global_position.x - global_position.x) if p != null else -1.0
 	if dir == 0.0:
 		dir = 1.0
-	velocity = Vector2(dir * hop_speed_x, hop_velocity_y)
+	var vx: float = dir * hop_speed_x
+	if use_patrol_bounds:
+		var hop_air_time: float = maxf(2.0 * absf(hop_velocity_y) / 1500.0, 0.1)
+		var target_x: float = clampf(global_position.x + vx * hop_air_time, patrol_min_x, patrol_max_x)
+		vx = (target_x - global_position.x) / hop_air_time
+	velocity = Vector2(vx, hop_velocity_y)
 	_state = State.AIRBORNE
 
 

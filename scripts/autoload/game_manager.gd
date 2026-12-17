@@ -9,6 +9,8 @@ signal level_started(level_data: LevelData)
 signal level_launch_rejected(level_id: StringName, reason: String)
 signal level_completed(level_data: LevelData, summary: Dictionary)
 signal game_over(level_data: LevelData)
+signal story_event_requested(event_id: StringName, context: Dictionary)
+signal cutscene_state_changed(active: bool)
 
 const CAMPAIGN_PATH: String = "res://resources/campaign_config.tres"
 const MAIN_MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
@@ -33,6 +35,7 @@ var is_level_running: bool = false
 
 var _settings_return_to_pause: bool = false
 var _is_transitioning: bool = false
+var is_cutscene_active: bool = false
 
 
 func _ready() -> void:
@@ -116,6 +119,8 @@ func start_level(level_id: StringName) -> bool:
 	SaveManager.save_progress()
 	stats_changed.emit()
 	level_started.emit(lvl)
+	if lvl.intro_event_id != &"":
+		trigger_story_event(lvl.intro_event_id, {"level_id": lvl.level_id, "phase": "intro"})
 	return true
 
 
@@ -202,6 +207,21 @@ func complete_current_level() -> void:
 		"is_final": next_lvl == null,
 	}
 	level_completed.emit(current_level, summary)
+	if current_level.completion_event_id != &"":
+		trigger_story_event(current_level.completion_event_id, {"level_id": current_level.level_id, "phase": "complete"})
+
+
+func trigger_story_event(event_id: StringName, context: Dictionary = {}) -> void:
+	if event_id == &"":
+		return
+	story_event_requested.emit(event_id, context)
+
+
+func set_cutscene_active(active: bool) -> void:
+	if is_cutscene_active == active:
+		return
+	is_cutscene_active = active
+	cutscene_state_changed.emit(active)
 
 
 func go_to_next_level() -> bool:

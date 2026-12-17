@@ -39,7 +39,7 @@ size = Vector2(3400, 128)
 
 [node name="Level02" type="Node2D"]
 script = ExtResource("1_ctrl")
-level_bounds = Rect2i(0, 0, 3200, 960)
+level_bounds = Rect2i(0, 0, 3136, 960)
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="."]
 
@@ -89,7 +89,7 @@ color = Color(0.22, 0.38, 0.36, 1)
 polygon = PackedVector2Array(-352, -112, 352, -112, 352, 112, -352, 112)
 
 [node name="CrouchTunnel" type="StaticBody2D" parent="Geometry"]
-position = Vector2(1240, 570)
+position = Vector2(1240, 568)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/CrouchTunnel"]
 shape = SubResource("Rect_tunnel")
@@ -141,13 +141,17 @@ position = Vector2(320, 608)
 spike_count = 4
 
 [node name="RollingBall" parent="Hazards" instance=ExtResource("10_ball")]
-position = Vector2(720, 594)
-travel_distance = 320.0
+position = Vector2(704, 594)
+travel_distance = 304.0
+ping_pong = true
 
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="SporeHopper" parent="Enemies" instance=ExtResource("12_hopper")]
 position = Vector2(620, 608)
+use_patrol_bounds = true
+patrol_min_x = 420.0
+patrol_max_x = 736.0
 
 [node name="BurstGunner" parent="Enemies" instance=ExtResource("11_gunner")]
 position = Vector2(1620, 608)
@@ -155,6 +159,9 @@ aim_mode = 2
 
 [node name="ShieldedBeetle" parent="Enemies" instance=ExtResource("13_beetle")]
 position = Vector2(2580, 608)
+use_patrol_bounds = true
+patrol_min_x = 2380.0
+patrol_max_x = 2720.0
 
 [node name="Collectibles" type="Node2D" parent="."]
 
@@ -171,7 +178,7 @@ position = Vector2(540, 580)
 position = Vector2(896, 560)
 
 [node name="Shard05" parent="Collectibles" instance=ExtResource("5_shard")]
-position = Vector2(1240, 530)
+position = Vector2(1240, 528)
 
 [node name="Shard06" parent="Collectibles" instance=ExtResource("5_shard")]
 position = Vector2(1420, 580)
@@ -195,7 +202,7 @@ position = Vector2(2760, 580)
 position = Vector2(2840, 580)
 
 [node name="MoonCore" parent="Collectibles" instance=ExtResource("6_moon")]
-position = Vector2(1240, 470)
+position = Vector2(1240, 468)
 
 [node name="BeaconShrine" parent="." instance=ExtResource("7_beacon")]
 position = Vector2(1100, 608)
