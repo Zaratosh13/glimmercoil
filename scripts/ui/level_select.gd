@@ -10,7 +10,19 @@ extends Control
 func _ready() -> void:
 	theme = UIThemeFactory.create_theme()
 	back_btn.pressed.connect(_on_back_pressed)
+	if not GameManager.level_launch_rejected.is_connected(_on_level_launch_rejected):
+		GameManager.level_launch_rejected.connect(_on_level_launch_rejected)
 	_build_unlocked_chapters()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_on_back_pressed()
+
+
+func _on_level_launch_rejected(_level_id: StringName, reason: String) -> void:
+	info_label.text = reason
 
 
 func _build_unlocked_chapters() -> void:

@@ -42,10 +42,10 @@ func _ready() -> void:
 	vsync_check.toggled.connect(_on_vsync_toggled)
 	shake_check.toggled.connect(_on_shake_toggled)
 	deadzone_slider.value_changed.connect(_on_deadzone_changed)
-	reset_btn.pressed.connect(_on_reset_controls_pressed)
+	reset_btn.pressed.connect(_on_reset_defaults_pressed)
 	back_btn.pressed.connect(_on_back_pressed)
 
-	back_btn.grab_focus()
+	focus_default()
 
 
 func focus_default() -> void:
@@ -122,7 +122,7 @@ func _on_rebind_pressed(action: StringName) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _waiting_action == &"":
+	if _waiting_action == &"" or not is_visible_in_tree():
 		return
 	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
@@ -139,6 +139,14 @@ func _input(event: InputEvent) -> void:
 			status_label.text = "Conflict: that key or button is already assigned to another action."
 		_waiting_action = &""
 		_refresh_binding_labels()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _waiting_action != &"" or not is_visible_in_tree():
+		return
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_on_back_pressed()
 
 
 func _on_master_changed(val: float) -> void:
@@ -185,12 +193,14 @@ func _on_deadzone_changed(val: float) -> void:
 	SaveManager.save_settings()
 
 
-func _on_reset_controls_pressed() -> void:
+func _on_reset_defaults_pressed() -> void:
 	_waiting_action = &""
+	SaveManager.reset_settings_to_defaults()
+	AudioManager.apply_volumes()
 	InputManager.reset_to_defaults()
 	_sync_from_save()
 	_refresh_binding_labels()
-	status_label.text = "Controls reset to defaults."
+	status_label.text = "User settings reset to defaults (campaign progress preserved)."
 
 
 func _on_back_pressed() -> void:

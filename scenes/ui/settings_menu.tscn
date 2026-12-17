@@ -212,7 +212,7 @@ alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(210, 40)
 layout_mode = 2
-text = "Reset Controls"
+text = "Reset Defaults"
 
 [node name="BackButton" type="Button" parent="CenterContainer/Panel/VBox/Footer"]
 unique_name_in_owner = true

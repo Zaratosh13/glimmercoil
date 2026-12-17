@@ -1,10 +1,12 @@
 extends Node
 ## Central game flow & session state manager.
-## Drives Main Menu -> Continue / New Game / Load Levels / Settings -> Gameplay -> Clear / Game Over / Victory.
+## Drives Main Menu -> Continue / New Game / Load Levels / Settings -> Gameplay -> Clear / Game Over / Victory
+## with scene transition guards and authoritative locked-level validation.
 
 signal stats_changed
 signal checkpoint_activated(checkpoint_id: StringName)
 signal level_started(level_data: LevelData)
+signal level_launch_rejected(level_id: StringName, reason: String)
 signal level_completed(level_data: LevelData, summary: Dictionary)
 signal game_over(level_data: LevelData)
 
@@ -30,6 +32,7 @@ var level_elapsed_sec: float = 0.0
 var is_level_running: bool = false
 
 var _settings_return_to_pause: bool = false
+var _is_transitioning: bool = false
 
 
 func _ready() -> void:
@@ -43,24 +46,60 @@ func _process(delta: float) -> void:
 		level_elapsed_sec += delta
 
 
-func start_new_game() -> void:
+func is_transitioning() -> bool:
+	return _is_transitioning
+
+
+func start_new_game() -> bool:
+	if _is_transitioning or campaign == null:
+		return false
 	SaveManager.reset_progress(campaign)
 	var first_levels: Array[LevelData] = campaign.get_all_levels()
-	if not first_levels.is_empty():
-		start_level(first_levels[0].level_id)
+	if first_levels.is_empty():
+		return false
+	return start_level(first_levels[0].level_id)
 
 
-func continue_game() -> void:
+func continue_game() -> bool:
+	if _is_transitioning or campaign == null:
+		return false
+	if not SaveManager.has_save_progress():
+		return false
+	if SaveManager.is_campaign_completed(campaign):
+		return go_to_victory()
 	var target_id: StringName = SaveManager.get_continue_level_id(campaign)
-	if target_id != &"":
-		start_level(target_id)
+	if target_id == &"":
+		return false
+	return start_level(target_id)
 
 
-func start_level(level_id: StringName) -> void:
+func start_level(level_id: StringName) -> bool:
+	if _is_transitioning:
+		return false
+	if level_id == &"" or campaign == null:
+		level_launch_rejected.emit(level_id, "Invalid level ID.")
+		return false
+
 	var lvl: LevelData = campaign.get_level_by_id(level_id)
-	if lvl == null or lvl.scene_path.is_empty():
-		push_error("Cannot start unknown or empty level: %s" % String(level_id))
-		return
+	if lvl == null:
+		push_warning("Rejected unknown level ID: %s" % String(level_id))
+		level_launch_rejected.emit(level_id, "Unknown level.")
+		return false
+
+	if not SaveManager.is_level_unlocked(lvl.level_id):
+		var lock_msg: String = "Level %d (%s) is locked." % [lvl.level_number, lvl.display_name]
+		push_warning("Rejected locked level launch: %s" % String(level_id))
+		level_launch_rejected.emit(level_id, lock_msg)
+		return false
+
+	if lvl.scene_path.is_empty() or not ResourceLoader.exists(lvl.scene_path):
+		var missing_msg: String = "Level %d (%s) has no playable scene yet." % [lvl.level_number, lvl.display_name]
+		push_warning(missing_msg)
+		level_launch_rejected.emit(level_id, missing_msg)
+		return false
+
+	if not _change_scene(lvl.scene_path):
+		return false
 
 	get_tree().paused = false
 	current_level = lvl
@@ -77,12 +116,13 @@ func start_level(level_id: StringName) -> void:
 	SaveManager.save_progress()
 	stats_changed.emit()
 	level_started.emit(lvl)
-	get_tree().change_scene_to_file(lvl.scene_path)
+	return true
 
 
-func restart_current_level() -> void:
-	if current_level != null:
-		start_level(current_level.level_id)
+func restart_current_level() -> bool:
+	if current_level == null:
+		return false
+	return start_level(current_level.level_id)
 
 
 func set_default_spawn(pos: Vector2) -> void:
@@ -126,7 +166,6 @@ func apply_damage(amount: int = 1, lethal_pit: bool = false) -> StringName:
 		stats_changed.emit()
 		return &"damaged"
 
-	# Lost all hearts -> consume 1 life
 	lives = maxi(lives - 1, 0)
 	SaveManager.total_deaths += 1
 	SaveManager.save_progress()
@@ -165,48 +204,105 @@ func complete_current_level() -> void:
 	level_completed.emit(current_level, summary)
 
 
-func go_to_next_level() -> void:
+func go_to_next_level() -> bool:
+	if _is_transitioning:
+		return false
 	if current_level == null:
-		go_to_main_menu()
-		return
+		return go_to_main_menu()
 	var next_lvl: LevelData = campaign.get_next_level(current_level.level_id)
 	if next_lvl != null and not next_lvl.scene_path.is_empty():
-		start_level(next_lvl.level_id)
-	else:
-		go_to_victory()
+		return start_level(next_lvl.level_id)
+	return go_to_victory()
 
 
-func go_to_main_menu() -> void:
+func go_to_main_menu() -> bool:
+	if _is_transitioning:
+		return false
+	if not _change_scene(MAIN_MENU_SCENE):
+		return false
 	get_tree().paused = false
 	is_level_running = false
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	return true
 
 
-func go_to_level_select() -> void:
+func go_to_level_select() -> bool:
+	if _is_transitioning:
+		return false
+	if not _change_scene(LEVEL_SELECT_SCENE):
+		return false
 	get_tree().paused = false
 	is_level_running = false
-	get_tree().change_scene_to_file(LEVEL_SELECT_SCENE)
+	return true
 
 
-func go_to_settings(from_pause: bool = false) -> void:
+func go_to_settings(from_pause: bool = false) -> bool:
 	_settings_return_to_pause = from_pause
-	if not from_pause:
-		get_tree().paused = false
-		is_level_running = false
-		get_tree().change_scene_to_file(SETTINGS_SCENE)
+	if from_pause:
+		return true
+	if _is_transitioning:
+		return false
+	if not _change_scene(SETTINGS_SCENE):
+		return false
+	get_tree().paused = false
+	is_level_running = false
+	return true
 
 
 func is_settings_from_pause() -> bool:
 	return _settings_return_to_pause
 
 
-func go_to_victory() -> void:
+func go_to_victory() -> bool:
+	if _is_transitioning:
+		return false
+	if not _change_scene(VICTORY_SCENE):
+		return false
 	get_tree().paused = false
 	is_level_running = false
-	get_tree().change_scene_to_file(VICTORY_SCENE)
+	return true
 
 
 func quit_game() -> void:
 	SaveManager.save_progress()
 	SaveManager.save_settings()
 	get_tree().quit()
+
+
+func _change_scene(path: String) -> bool:
+	if _is_transitioning:
+		return false
+	if path.is_empty() or not ResourceLoader.exists(path):
+		push_error("Cannot transition to missing scene: %s" % path)
+		return false
+
+	_is_transitioning = true
+	var tree: SceneTree = get_tree()
+	if not tree.scene_changed.is_connected(_on_scene_changed):
+		tree.scene_changed.connect(_on_scene_changed, CONNECT_ONE_SHOT)
+
+	var err: Error = tree.change_scene_to_file(path)
+	if err != OK:
+		if tree.scene_changed.is_connected(_on_scene_changed):
+			tree.scene_changed.disconnect(_on_scene_changed)
+		_is_transitioning = false
+		push_error("change_scene_to_file failed (%s) for %s" % [error_string(err), path])
+		return false
+
+	# Failsafe: ensure guard clears on next frame if scene_changed didn't fire (e.g. headless tree edge case)
+	call_deferred("_clear_transition_next_frame")
+	return true
+
+
+func _clear_transition_next_frame() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		_is_transitioning = false
+		return
+	await tree.process_frame
+	if not is_inside_tree():
+		return
+	_is_transitioning = false
+
+
+func _on_scene_changed() -> void:
+	_is_transitioning = false

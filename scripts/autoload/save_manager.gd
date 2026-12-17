@@ -2,19 +2,11 @@ extends Node
 ## Atomic versioned JSON progress persistence + ConfigFile settings persistence.
 ## Writes to a temp file, rotates existing save to .bak, then renames into place.
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_SAVE_PATH: String = "user://save_slot_0.json"
 const DEFAULT_SETTINGS_PATH: String = "user://settings.cfg"
 
-var save_path: String = DEFAULT_SAVE_PATH
-var settings_path: String = DEFAULT_SETTINGS_PATH
-
-var unlocked_level_ids: Array[String] = []
-var completed_levels: Dictionary = {}
-var last_played_level_id: StringName = &""
-var total_deaths: int = 0
-
-var settings: Dictionary = {
+const DEFAULT_SETTINGS: Dictionary = {
 	"master_volume": 0.85,
 	"music_volume": 0.70,
 	"sfx_volume": 0.85,
@@ -24,6 +16,20 @@ var settings: Dictionary = {
 	"deadzone": 0.20,
 }
 
+var save_path: String = DEFAULT_SAVE_PATH
+var settings_path: String = DEFAULT_SETTINGS_PATH
+var _using_test_paths: bool = false
+
+var slot_id: int = 0
+var unlocked_level_ids: Array[String] = []
+var completed_levels: Dictionary = {}
+var last_played_level_id: StringName = &""
+var total_deaths: int = 0
+var campaign_score: int = 0
+var boss_defeated: bool = false
+
+var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
+
 
 func _ready() -> void:
 	load_settings()
@@ -32,9 +38,14 @@ func _ready() -> void:
 func set_paths_for_tests(custom_save_path: String, custom_settings_path: String) -> void:
 	save_path = custom_save_path
 	settings_path = custom_settings_path
+	_using_test_paths = true
 
 
-func load_progress(campaign: CampaignConfig) -> void:
+func load_progress(campaign: CampaignConfig, slot_index: int = 0) -> void:
+	slot_id = maxi(slot_index, 0)
+	if not _using_test_paths:
+		save_path = "user://save_slot_%d.json" % slot_id
+
 	var first_id: String = _first_level_id(campaign)
 	var data: Dictionary = _read_json_with_backup(save_path)
 	if data.is_empty():
@@ -47,6 +58,7 @@ func load_progress(campaign: CampaignConfig) -> void:
 		_init_fresh_state(first_id)
 		return
 
+	slot_id = int(data.get("slot_id", slot_id))
 	unlocked_level_ids.clear()
 	var raw_unlocked: Variant = data.get("unlocked_level_ids", [])
 	if raw_unlocked is Array:
@@ -63,6 +75,14 @@ func load_progress(campaign: CampaignConfig) -> void:
 	last_played_level_id = StringName(str(data.get("last_played_level_id", first_id)))
 	total_deaths = int(data.get("total_deaths", 0))
 
+	# v1 -> v2 migration: derive campaign_score and boss_defeated safely when missing
+	if ver < 2:
+		campaign_score = int(data.get("campaign_score", _compute_campaign_score()))
+		boss_defeated = bool(data.get("boss_defeated", completed_levels.has("level_10")))
+	else:
+		campaign_score = int(data.get("campaign_score", _compute_campaign_score()))
+		boss_defeated = bool(data.get("boss_defeated", false))
+
 	# Future-update auto-unlock: if the player already beat Level N and an update
 	# appended Level N+1 to CampaignConfig, unlock Level N+1 automatically.
 	if campaign != null:
@@ -76,10 +96,13 @@ func load_progress(campaign: CampaignConfig) -> void:
 func save_progress() -> Error:
 	var payload: Dictionary = {
 		"version": SAVE_VERSION,
+		"slot_id": slot_id,
 		"unlocked_level_ids": unlocked_level_ids,
 		"completed_levels": completed_levels,
 		"last_played_level_id": String(last_played_level_id),
 		"total_deaths": total_deaths,
+		"campaign_score": campaign_score,
+		"boss_defeated": boss_defeated,
 	}
 	return _write_json_atomic(save_path, payload)
 
@@ -91,6 +114,18 @@ func reset_progress(campaign: CampaignConfig) -> Error:
 
 func has_save_progress() -> bool:
 	return not completed_levels.is_empty() or unlocked_level_ids.size() > 1
+
+
+func is_campaign_completed(campaign: CampaignConfig) -> bool:
+	if campaign == null:
+		return false
+	var all_levels: Array[LevelData] = campaign.get_all_levels()
+	if all_levels.is_empty():
+		return false
+	for lvl: LevelData in all_levels:
+		if not is_level_completed(lvl.level_id):
+			return false
+	return true
 
 
 func is_level_unlocked(level_id: StringName) -> bool:
@@ -114,7 +149,6 @@ func get_continue_level_id(campaign: CampaignConfig) -> StringName:
 	if all_levels.is_empty():
 		return &""
 	# Find the first unlocked level that has NOT yet been completed
-	# (e.g. cleared 1-15 -> Continue starts Level 16).
 	for lvl: LevelData in all_levels:
 		if is_level_unlocked(lvl.level_id) and not is_level_completed(lvl.level_id):
 			return lvl.level_id
@@ -155,7 +189,9 @@ func record_level_complete(
 		last_played_level_id = next_level_id
 	else:
 		last_played_level_id = level_id
+		boss_defeated = true
 
+	campaign_score = _compute_campaign_score()
 	return save_progress()
 
 
@@ -185,6 +221,12 @@ func save_settings() -> Error:
 	return cfg.save(settings_path)
 
 
+func reset_settings_to_defaults() -> Error:
+	settings = DEFAULT_SETTINGS.duplicate(true)
+	apply_display_settings()
+	return save_settings()
+
+
 func apply_display_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -207,6 +249,18 @@ func apply_display_settings() -> void:
 	Engine.max_fps = 0  # Uncapped (uses monitor refresh when VSync is on, max FPS when off)
 
 
+func _compute_campaign_score() -> int:
+	var score: int = 0
+	for lvl_key: Variant in completed_levels.keys():
+		var rec: Variant = completed_levels.get(lvl_key)
+		if rec is Dictionary:
+			var d: Dictionary = rec as Dictionary
+			score += 250 + int(d.get("best_shards", 0)) * 10
+			if bool(d.get("moon_core", false)):
+				score += 100
+	return score
+
+
 func _init_fresh_state(first_id: String) -> void:
 	unlocked_level_ids.clear()
 	if not first_id.is_empty():
@@ -214,6 +268,8 @@ func _init_fresh_state(first_id: String) -> void:
 	completed_levels.clear()
 	last_played_level_id = StringName(first_id)
 	total_deaths = 0
+	campaign_score = 0
+	boss_defeated = false
 
 
 func _first_level_id(campaign: CampaignConfig) -> String:
